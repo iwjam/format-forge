@@ -1,0 +1,125 @@
+{
+  "deck-page.png": {
+    "size": 36848
+  },
+  "deck.pdf": {
+    "size": 49858
+  },
+  "doc-page.png": {
+    "size": 86795
+  },
+  "doc.pdf": {
+    "size": 93350
+  },
+  "loop-frame.png": {
+    "size": 237481
+  },
+  "loop-poster.jpg": {
+    "size": 123064
+  },
+  "loop.gif": {
+    "size": 695505
+  },
+  "loop.mp4": {
+    "size": 1371048
+  },
+  "loop.webm": {
+    "size": 608058
+  },
+  "manifest.json": {
+    "size": 1637
+  },
+  "sheet-page.png": {
+    "size": 37144
+  },
+  "sheet.pdf": {
+    "size": 34032
+  },
+  "source.docx": {
+    "size": 37460
+  },
+  "source.pptx": {
+    "size": 31533
+  },
+  "source.xlsx": {
+    "size": 5329
+  },
+  "still-b-small.jpg": {
+    "size": 101717
+  },
+  "still-b.jpg": {
+    "size": 907205
+  },
+  "still-b.png": {
+    "size": 5488313
+  },
+  "still-b.webp": {
+    "size": 832702
+  },
+  "still-c.jpg": {
+    "size": 922603
+  },
+  "still-c.png": {
+    "size": 3644930
+  },
+  "still-c.webp": {
+    "size": 899678
+  },
+  "still-d.jpg": {
+    "size": 875056
+  },
+  "still-d.png": {
+    "size": 4622833
+  },
+  "still-d.webp": {
+    "size": 840400
+  },
+  "still-e-small.jpg": {
+    "size": 92099
+  },
+  "still-e.jpg": {
+    "size": 879300
+  },
+  "still-e.png": {
+    "size": 3640904
+  },
+  "still-e.webp": {
+    "size": 901804
+  },
+  "still-small.jpg": {
+    "size": 101717
+  },
+  "still.jpg": {
+    "size": 1000467
+  },
+  "still.png": {
+    "size": 4445635
+  },
+  "still.webp": {
+    "size": 984922
+  },
+  "tone-b.flac": {
+    "size": 165994
+  },
+  "tone-b.mp3": {
+    "size": 242459
+  },
+  "tone-b.wav": {
+    "size": 1058444
+  },
+  "tone.flac": {
+    "size": 186904
+  },
+  "tone.mp3": {
+    "size": 242459
+  },
+  "tone.wav": {
+    "size": 1058444
+  },
+  "wave-b.png": {
+    "size": 3249
+  },
+  "wave.png": {
+    "size": 3204
+  }
+}
