@@ -624,6 +624,121 @@
   color: var(--gray-500);
 }
 
+/* direction picker */
+.direction {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dir-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dir-field-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.dir-field {
+  width: 100%;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 9px;
+  border: 1px solid var(--gray-300);
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 13px;
+}
+
+.dir-field:hover {
+  border-color: var(--blue-500);
+}
+
+.dir-field .k {
+  color: var(--gray-500);
+  font-size: 11px;
+}
+
+.dir-field .v {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dir-field .chev {
+  margin-left: auto;
+  color: var(--gray-500);
+  flex: 0 0 auto;
+}
+
+.dir-arrow {
+  color: var(--gray-400);
+  flex: 0 0 auto;
+}
+
+.dir-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--gray-500);
+}
+
+.dir-menu {
+  top: 42px;
+  left: 0;
+  width: 240px;
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.dir-menu.is-right {
+  left: auto;
+  right: 0;
+}
+
+.dir-menu .menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dir-menu .menu-item .desc {
+  margin-left: auto;
+  color: var(--gray-500);
+  font-size: 11px;
+}
+
+.dir-menu .menu-item.is-active .desc {
+  color: var(--blue-600);
+}
+
+/* queue cancel */
+.job-cancel {
+  font-size: 12px;
+  color: var(--gray-600);
+  border: 1px solid var(--gray-300);
+  border-radius: 6px;
+  padding: 4px 10px;
+  background: #ffffff;
+}
+
+.job-cancel:hover {
+  border-color: var(--red-500);
+  color: var(--red-500);
+}
+
 /* library */
 .lib-head {
   border-bottom: 0;
@@ -1028,4 +1143,181 @@
   .page {
     padding: 20px 20px 32px;
   }
+}
+
+/* ---------------------------------------------------------------- ppt studio */
+
+.ppt-grid {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.cover-panel {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+  padding: 16px;
+}
+
+.cover-drop {
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  padding: 24px;
+  border: 1.5px dashed var(--gray-300);
+  border-radius: 10px;
+  background: var(--gray-25);
+  transition: border-color var(--beat-2) var(--ease-out), background var(--beat-2) var(--ease-out);
+}
+
+.cover-drop.is-over {
+  border-color: var(--blue-500);
+  background: var(--blue-50);
+}
+
+.cover-drop strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cover-drop span {
+  font-size: 12px;
+  color: var(--gray-500);
+}
+
+.cover-drop .btn {
+  margin-top: 6px;
+}
+
+.cover-style {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.style-preview {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.swatch {
+  height: 68px;
+  border-radius: 8px;
+  position: relative;
+  border: 1px solid rgb(0 0 0 / 0.06);
+}
+
+.swatch span {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  padding: 1px 3px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.88);
+  color: var(--gray-900);
+}
+
+.style-name {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.style-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--gray-600);
+}
+
+.style-note {
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--gray-500);
+}
+
+.outline-panel {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.outline-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.outline-head strong {
+  font-size: 14px;
+}
+
+.outline-head .hint {
+  font-size: 11.5px;
+  color: var(--gray-500);
+}
+
+.outline-editor {
+  width: 100%;
+  min-height: 380px;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--gray-900);
+  resize: vertical;
+  outline: none;
+  background: var(--gray-25);
+}
+
+.outline-editor:focus {
+  border-color: var(--blue-500);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgb(22 119 255 / 0.12);
+}
+
+.outline-foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--gray-700);
+}
+
+.toggle input {
+  accent-color: var(--blue-500);
+  width: 14px;
+  height: 14px;
+}
+
+.outline-count {
+  font-size: 11.5px;
+  color: var(--gray-500);
+}
+
+.outline-foot .btn {
+  height: 38px;
+  min-width: 120px;
 }

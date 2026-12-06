@@ -8,6 +8,7 @@ import crypto from 'node:crypto';
 import { EventEmitter } from 'node:events';
 import { convertOne } from './convert.mjs';
 import { mergeFiles, outlineToDeck } from './merge.mjs';
+import { buildDeckFromStyle } from './deck-style.mjs';
 import { loadSettings } from './settings.mjs';
 
 const MAX_CONCURRENT = 2;
@@ -122,6 +123,29 @@ export class JobQueue extends EventEmitter {
     return this.snapshot(job);
   }
 
+  addDeckStyle({ style, outlineText, agenda, closing }) {
+    const job = {
+      id: crypto.randomUUID(),
+      type: 'deck-style',
+      style,
+      outlineText,
+      agenda,
+      closing,
+      input: { name: style?.name || '封面', path: '', ext: 'pptx', kind: 'deck', size: 0 },
+      status: 'queued',
+      progress: 0,
+      message: '排队中',
+      output: null,
+      error: '',
+      controller: new AbortController(),
+    };
+    this.jobs.set(job.id, job);
+    this.waiting.push(job);
+    this.emitJob(job, true);
+    this.pump();
+    return this.snapshot(job);
+  }
+
   cancel(id) {
     const job = this.jobs.get(id);
     if (!job) return false;
@@ -134,10 +158,28 @@ export class JobQueue extends EventEmitter {
       return true;
     }
     if (job.status === 'running') {
+      // Flip the state first: an abort only takes effect when the pending promise
+      // settles, and a stuck child would otherwise leave the row on "合并中" forever.
+      job.cancelledByUser = true;
+      job.status = 'cancelled';
+      job.message = '已取消';
+      job.progress = Math.min(job.progress, 0.99);
+      job.finishedAt = Date.now();
       job.controller.abort();
+      this.emitJob(job, true);
       return true;
     }
     return false;
+  }
+
+  cancelAll() {
+    let count = 0;
+    for (const job of [...this.waiting, ...this.jobs.values()]) {
+      if (job.status === 'queued' || job.status === 'running') {
+        if (this.cancel(job.id)) count += 1;
+      }
+    }
+    return count;
   }
 
   async pump() {
@@ -146,6 +188,7 @@ export class JobQueue extends EventEmitter {
       this.running += 1;
       this.run(job)
         .catch((error) => {
+          if (job.status === 'cancelled' || job.status === 'error') return;
           job.status = 'error';
           job.error = error?.message || String(error);
           job.finishedAt = Date.now();
@@ -163,11 +206,26 @@ export class JobQueue extends EventEmitter {
     const workDir = path.join(this.app.getPath('temp'), 'formatforge', job.id);
     job.status = 'running';
     job.startedAt = Date.now();
+    job.lastTick = Date.now();
     job.message = '准备中…';
     job.progress = 0.01;
     this.emitJob(job, true);
 
+    const STALL_MS = 120_000;
+    const watchdog = setInterval(() => {
+      if (job.status !== 'running') return;
+      if (Date.now() - job.lastTick < STALL_MS) return;
+      job.stalled = true;
+      job.status = 'error';
+      job.error = '任务卡住超过 2 分钟，已自动停止。可以重试或换一个输出目录。';
+      job.message = '';
+      job.finishedAt = Date.now();
+      job.controller.abort();
+      this.emitJob(job, true);
+    }, 5000);
+
     const onProgress = (value, message) => {
+      job.lastTick = Date.now();
       job.progress = Math.max(0, Math.min(0.99, value));
       if (message) job.message = message;
       this.emitJob(job);
@@ -185,6 +243,17 @@ export class JobQueue extends EventEmitter {
           workDir,
           tools: await this.getTools(),
           signal: job.controller.signal,
+          onProgress,
+        });
+      } else if (job.type === 'deck-style') {
+        record = await buildDeckFromStyle({
+          app: this.app,
+          style: job.style,
+          outlineText: job.outlineText,
+          agenda: job.agenda !== false,
+          closing: job.closing !== false,
+          outputDir: settings.outputDir,
+          workDir,
           onProgress,
         });
       } else if (job.type === 'deck') {
@@ -210,13 +279,16 @@ export class JobQueue extends EventEmitter {
         });
       }
 
+      if (job.cancelledByUser) throw Object.assign(new Error('已取消'), { code: 'cancelled' });
       if (job.controller.signal.aborted) throw Object.assign(new Error('已取消'), { code: 'cancelled' });
       job.output = record;
       job.status = 'done';
       job.progress = 1;
       job.message = `完成 · ${record.name}`;
     } catch (error) {
-      if (job.controller.signal.aborted || error?.code === 'cancelled') {
+      if (job.stalled) {
+        // keep the watchdog message
+      } else if (job.cancelledByUser || job.controller.signal.aborted || error?.code === 'cancelled') {
         job.status = 'cancelled';
         job.message = '已取消';
       } else {
@@ -225,7 +297,8 @@ export class JobQueue extends EventEmitter {
         job.message = '';
       }
     } finally {
-      job.finishedAt = Date.now();
+      clearInterval(watchdog);
+      job.finishedAt = job.finishedAt || Date.now();
       this.emitJob(job, true);
       // Keep the last 60 finished jobs around so "reveal" still works.
       if (this.jobs.size > 60) {

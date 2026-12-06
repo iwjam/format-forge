@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Icon } from '../components/Icon';
 import { elapsed, humanSize } from '../lib/format';
 import type { Job } from '../types';
 
@@ -7,6 +6,7 @@ interface QueuePageProps {
   jobs: Job[];
   onReveal: (path: string) => void;
   onCancel: (id: string) => void;
+  onCancelAll: () => void;
 }
 
 const TYPE_LABEL: Record<Job['type'], string> = {
@@ -14,6 +14,7 @@ const TYPE_LABEL: Record<Job['type'], string> = {
   'merge-pdf': '合并 PDF',
   'merge-pptx': '合并 PPT',
   deck: '大纲成稿',
+  'deck-style': '封面成稿',
 };
 
 const STATUS_LABEL: Record<Job['status'], string> = {
@@ -24,7 +25,7 @@ const STATUS_LABEL: Record<Job['status'], string> = {
   cancelled: '已取消',
 };
 
-export function QueuePage({ jobs, onReveal, onCancel }: QueuePageProps) {
+export function QueuePage({ jobs, onReveal, onCancel, onCancelAll }: QueuePageProps) {
   const [, force] = useState(0);
   const running = jobs.some((job) => job.status === 'running');
 
@@ -46,6 +47,11 @@ export function QueuePage({ jobs, onReveal, onCancel }: QueuePageProps) {
         </div>
         <div className="head-actions">
           <span className="label">{jobs.length} 条记录</span>
+          {jobs.some((job) => job.status === 'running' || job.status === 'queued') && (
+            <button type="button" className="btn btn-sm" onClick={onCancelAll}>
+              全部取消
+            </button>
+          )}
         </div>
       </header>
 
@@ -96,8 +102,8 @@ export function QueuePage({ jobs, onReveal, onCancel }: QueuePageProps) {
                   {job.output.name}
                 </button>
               ) : job.status === 'running' || job.status === 'queued' ? (
-                <button type="button" className="btn-icon" onClick={() => onCancel(job.id)} aria-label="取消">
-                  <Icon name="close" size={13} />
+                <button type="button" className="job-cancel" onClick={() => onCancel(job.id)}>
+                  取消
                 </button>
               ) : (
                 <span className="job-out" style={{ opacity: 0.5 }}>

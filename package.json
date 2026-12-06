@@ -1,7 +1,7 @@
 {
   "name": "format-forge",
   "productName": "FormatForge",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "main": "electron/main.mjs",
@@ -13,7 +13,6 @@
     "build": "vite build",
     "start": "npm run build && electron .",
     "package": "npm run build && node scripts/package.mjs",
-    "samples": "node scripts/build-samples.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },

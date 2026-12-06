@@ -135,13 +135,16 @@ function color(hex, alpha) {
   return alpha ? `<a:srgbClr val="${hex}"><a:alpha val="${alpha}"/></a:srgbClr>` : `<a:srgbClr val="${hex}"/>`;
 }
 
+// Set for the duration of one synchronous build so every run uses the deck's font.
+let activeFont = 'Microsoft YaHei';
+
 function runXml(text, { size, colorHex, bold = false, italic = false, alpha, spacing = 0 }) {
   return (
     `<a:r><a:rPr lang="zh-CN" altLang="en-US" sz="${Math.round(size * 100)}" b="${bold ? 1 : 0}" i="${italic ? 1 : 0}"${
       spacing ? ` spc="${spacing}"` : ''
     } dirty="0">` +
     `<a:solidFill>${color(colorHex, alpha)}</a:solidFill>` +
-    '<a:latin typeface="Microsoft YaHei"/><a:ea typeface="Microsoft YaHei"/><a:cs typeface="Microsoft YaHei"/>' +
+    `<a:latin typeface="${activeFont}"/><a:ea typeface="${activeFont}"/><a:cs typeface="${activeFont}"/>` +
     `</a:rPr><a:t>${esc(text)}</a:t></a:r>`
   );
 }
@@ -203,7 +206,8 @@ function slideXml({ width, height, background, shapes }) {
 }
 
 function bulletSize(count) {
-  if (count <= 3) return 21;
+  if (count <= 2) return 26;
+  if (count <= 3) return 23;
   if (count <= 5) return 19;
   if (count <= 7) return 17;
   if (count <= 9) return 15;
@@ -220,13 +224,7 @@ function buildTitleSlide(slide, theme, width, height) {
       y: Math.round(height * 0.11),
       w: Math.round(width * 0.7),
       h: 320000,
-      paragraphs: [
-        paragraphXml('PRESENTATION', {
-          size: 10.5,
-          colorHex: theme.muted,
-          spacing: 320,
-        }),
-      ],
+      paragraphs: [paragraphXml(theme.kicker || 'PRESENTATION', { size: 10.5, colorHex: theme.muted, spacing: 320 })],
     }),
   );
   shapes.push(
@@ -265,15 +263,17 @@ function buildTitleSlide(slide, theme, width, height) {
       }),
     );
   }
-  shapes.push(
-    textBoxXml(7, {
-      x: Math.round(width * 0.075),
-      y: Math.round(height * 0.905),
-      w: Math.round(width * 0.5),
-      h: 260000,
-      paragraphs: [paragraphXml('格式工坊 · FORMATFORGE', { size: 9, colorHex: theme.muted, spacing: 120 })],
-    }),
-  );
+  if (theme.footer) {
+    shapes.push(
+      textBoxXml(7, {
+        x: Math.round(width * 0.075),
+        y: Math.round(height * 0.905),
+        w: Math.round(width * 0.5),
+        h: 260000,
+        paragraphs: [paragraphXml(theme.footer, { size: 9, colorHex: theme.muted, spacing: 120 })],
+      }),
+    );
+  }
   return slideXml({ width, height, background: theme.paper, shapes });
 }
 
@@ -314,6 +314,79 @@ function buildSectionSlide(slide, index, theme, width, height) {
       paragraphs: [paragraphXml(slide.title, { size: slide.title.length > 20 ? 32 : 40, colorHex: 'FFFFFF', subhead: true })],
     }),
   );
+  return slideXml({ width, height, background: theme.accent, shapes });
+}
+
+function buildAgendaSlide(items, theme, width, height) {
+  const shapes = [];
+  const accentW = Math.round(Math.min(width, height) * 0.028);
+  shapes.push(rectXml(2, { x: 0, y: 0, w: accentW, h: height, fillHex: theme.accent }));
+  shapes.push(
+    textBoxXml(3, {
+      x: Math.round(width * 0.072),
+      y: Math.round(height * 0.09),
+      w: Math.round(width * 0.5),
+      h: 300000,
+      paragraphs: [paragraphXml('CONTENTS', { size: 10.5, colorHex: theme.muted, spacing: 320 })],
+    }),
+  );
+  shapes.push(
+    textBoxXml(4, {
+      x: Math.round(width * 0.072),
+      y: Math.round(height * 0.15),
+      w: Math.round(width * 0.6),
+      h: Math.round(height * 0.12),
+      paragraphs: [paragraphXml('目录', { size: 30, colorHex: theme.ink, subhead: true })],
+    }),
+  );
+  const columns = items.length > 6 ? 2 : 1;
+  const perColumn = Math.ceil(items.length / columns);
+  items.forEach((item, index) => {
+    const column = Math.floor(index / perColumn);
+    const row = index % perColumn;
+    const x = Math.round(width * (0.075 + column * 0.46));
+    const y = Math.round(height * (0.32 + row * (0.56 / Math.max(perColumn, 1))));
+    shapes.push(
+      textBoxXml(10 + index, {
+        x,
+        y,
+        w: Math.round(width * 0.4),
+        h: 360000,
+        paragraphs: [
+          paragraphXml(`${String(index + 1).padStart(2, '0')}  ${item}`, {
+            size: 16,
+            colorHex: theme.ink,
+            accent: theme.accent,
+          }),
+        ],
+      }),
+    );
+  });
+  return slideXml({ width, height, background: theme.paper, shapes });
+}
+
+function buildClosingSlide(theme, width, height, text = '谢谢观看') {
+  const shapes = [];
+  shapes.push(
+    textBoxXml(2, {
+      x: Math.round(width * 0.08),
+      y: Math.round(height * 0.3),
+      w: Math.round(width * 0.84),
+      h: Math.round(height * 0.25),
+      paragraphs: [paragraphXml(text, { size: 48, colorHex: theme.paper, subhead: true, align: 'ctr' })],
+    }),
+  );
+  if (theme.footer) {
+    shapes.push(
+      textBoxXml(3, {
+        x: Math.round(width * 0.08),
+        y: Math.round(height * 0.58),
+        w: Math.round(width * 0.84),
+        h: 320000,
+        paragraphs: [paragraphXml(theme.footer, { size: 12, colorHex: theme.paper, alpha: 75000, align: 'ctr' })],
+      }),
+    );
+  }
   return slideXml({ width, height, background: theme.accent, shapes });
 }
 
@@ -370,7 +443,7 @@ function buildContentSlide(slide, pageNumber, theme, width, height) {
   }
   if (!body.length) body.push(paragraphXml('（这一页还没有内容）', { size: 14, colorHex: theme.muted }));
 
-  const bodyY = Math.round(height * 0.28);
+  const bodyY = Math.round(height * (slide.bullets.length <= 2 ? 0.33 : 0.28));
   shapes.push(
     textBoxXml(4, {
       x: Math.round(width * 0.068),
@@ -382,15 +455,17 @@ function buildContentSlide(slide, pageNumber, theme, width, height) {
     }),
   );
 
-  shapes.push(
-    textBoxXml(5, {
-      x: Math.round(width * 0.066),
-      y: Math.round(height * 0.925),
-      w: Math.round(width * 0.4),
-      h: 220000,
-      paragraphs: [paragraphXml('格式工坊', { size: 8.5, colorHex: theme.muted, spacing: 100 })],
-    }),
-  );
+  if (theme.footer) {
+    shapes.push(
+      textBoxXml(5, {
+        x: Math.round(width * 0.066),
+        y: Math.round(height * 0.925),
+        w: Math.round(width * 0.4),
+        h: 220000,
+        paragraphs: [paragraphXml(theme.footer, { size: 8.5, colorHex: theme.muted, spacing: 100 })],
+      }),
+    );
+  }
   shapes.push(
     textBoxXml(6, {
       x: Math.round(width * 0.83),
@@ -532,9 +607,12 @@ function buildPresentation({ width, height, title, slideXmlList }) {
  * @param {{theme?: keyof typeof THEMES, ratio?: '16:9'|'4:3'}} [options]
  */
 export function buildPptxFromOutline(outline, options = {}) {
-  const theme = THEMES[options.theme] || THEMES.ember;
-  const size = SIZES[options.ratio] || SIZES['16:9'];
+  const theme = options.themeSpec ? { ...THEMES.ember, ...options.themeSpec } : THEMES[options.theme] || THEMES.ember;
+  const size = options.size || SIZES[options.ratio] || SIZES['16:9'];
+  activeFont = options.fontFamily || 'Microsoft YaHei';
   const slideXmlList = [];
+  const sections = outline.slides.filter((slide) => slide.type === 'section').map((slide) => slide.title);
+  const agendaItems = sections.length ? sections : outline.slides.filter((slide) => slide.type === 'content').map((slide) => slide.title).slice(0, 8);
   let page = 0;
 
   for (let i = 0; i < outline.slides.length; i++) {
@@ -542,6 +620,9 @@ export function buildPptxFromOutline(outline, options = {}) {
     if (slide.type === 'title') {
       if (i === 0) {
         slideXmlList.push(buildTitleSlide(slide, theme, size.cx, size.cy));
+        if (options.agenda && agendaItems.length) {
+          slideXmlList.push(buildAgendaSlide(agendaItems, theme, size.cx, size.cy));
+        }
         continue;
       }
     }
@@ -551,6 +632,10 @@ export function buildPptxFromOutline(outline, options = {}) {
     } else {
       slideXmlList.push(buildContentSlide(slide, page, theme, size.cx, size.cy));
     }
+  }
+
+  if (options.closing) {
+    slideXmlList.push(buildClosingSlide(theme, size.cx, size.cy, options.closingText || '谢谢观看'));
   }
 
   if (!slideXmlList.length) {

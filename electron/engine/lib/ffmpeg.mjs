@@ -97,6 +97,11 @@ export function run(cmd, args, options = {}) {
     const stop = () => {
       aborted = true;
       try {
+        // Windows: kill the whole tree, otherwise soffice.bin/ffmpeg children keep
+        // the pipe open and the job never settles.
+        if (IS_WIN && child.pid) {
+          spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true });
+        }
         child.kill('SIGKILL');
       } catch {
         /* already gone */

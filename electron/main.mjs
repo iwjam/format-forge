@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const { app, BrowserWindow, Menu, dialog, ipcMain, shell, nativeTheme, protocol, net } = electron;
 import { detectTools, clearToolCache } from './engine/tools.mjs';
 import { analyzeFile, makeThumb } from './engine/analyze.mjs';
+import { analyzeCover } from './engine/cover.mjs';
 import { JobQueue } from './engine/jobs.mjs';
 import { loadSettings, saveSettings } from './engine/settings.mjs';
 import { resolveOutputDir, logExport } from './engine/output.mjs';
@@ -285,7 +286,25 @@ function registerIpc() {
     return queue.addDeck({ file: request.file, theme: request.theme || 'ember', ratio: request.ratio || '16:9' });
   });
 
+  ipcMain.handle('deck:analyze-cover', async (_event, filePath) => {
+    if (!filePath || !fs.existsSync(filePath)) throw new Error('封面文件不存在');
+    const workDir = path.join(app.getPath('temp'), 'formatforge', `cover-${Date.now()}`);
+    try {
+      return await analyzeCover(filePath, await detectTools(), workDir);
+    } finally {
+      await fsp.rm(workDir, { recursive: true, force: true }).catch(() => {});
+    }
+  });
+
+  ipcMain.handle('queue:add-deck-style', async (_event, request) => {
+    if (!queue) throw new Error('队列还没有准备好');
+    if (!request?.style) throw new Error('还没有读取封面');
+    if (!String(request.outlineText || '').trim()) throw new Error('大纲是空的');
+    return queue.addDeckStyle(request);
+  });
+
   ipcMain.handle('queue:cancel', (_event, id) => queue?.cancel(id) || false);
+  ipcMain.handle('queue:cancel-all', () => queue?.cancelAll() || 0);
   ipcMain.handle('queue:list', () => queue?.list() || []);
 
   ipcMain.handle('output:reveal', async (_event, targetPath) => {

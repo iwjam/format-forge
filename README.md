@@ -20,8 +20,8 @@
 
 | 系统 | 文件 | 说明 |
 |---|---|---|
-| Windows 10/11 x64 | `FormatForge-2.0.0-win-x64.zip` | 解压到任意文件夹，双击运行 |
-| macOS Apple Silicon | `FormatForge-2.0.0-mac-arm64.zip` | 首次打开需右键 →「打开」 |
+| Windows 10/11 x64 | `FormatForge-2.1.0-win-x64.zip` | 解压到任意文件夹，双击运行 |
+| macOS Apple Silicon | `FormatForge-2.1.0-mac-arm64.zip` | 首次打开需右键 →「打开」 |
 
 > 应用没有代码签名证书，Windows 首次运行会提示「Windows 已保护你的电脑」。点「更多信息 → 仍要运行」即可。所有免费开源软件都是这个待遇。
 
@@ -42,6 +42,16 @@
 ![模板库](docs/library.png)
 
 点任意一张卡片可以看说明和样张对比，然后直接带着目标格式回到转换台。
+
+### PPT 工作室
+
+客户只给一页封面，也能接着往下做：把封面（`.pptx` 或 PNG / JPG）拖进「PPT 工作室」，它会读取封面实际用到的**配色、字体和画布比例**，再用同一套视觉生成整套演示稿——封面、目录、章节页、内容页、结尾页。
+
+大纲用 Markdown 写，`##` 分页、`-` 要点；生成的是可继续编辑的 `.pptx`，不是图片拼贴。
+
+![PPT 工作室](docs/ppt.png)
+
+> 只读取封面的设计 token，不会把封面图直接贴进内页；复杂的母版图形（比如装饰插画）暂不复刻。
 
 ---
 
@@ -114,7 +124,7 @@ npm run package -- --zip   # 额外打一个 zip
 
 ```bash
 py -3.12 -m pip install pillow numpy python-docx python-pptx openpyxl pymupdf
-py -3.12 scripts/build-samples.py
+py -3.12 scripts/build-covers.py
 ```
 
 ### 目录
@@ -128,6 +138,8 @@ electron/
     analyze.mjs       读取文件、判断类型、取缩略图
     convert.mjs       单文件转换路由（文本 / 媒体 / 文档 / NCM）
     merge.mjs         PDF 合并、PPT 合并、大纲成稿
+    cover.mjs         读取客户封面（pptx / 图片）的配色、字体、比例
+    deck-style.mjs    按封面风格生成整套演示稿
     jobs.mjs          两条并发的任务队列 + 节流进度
     output.mjs        写入磁盘：备选目录链、原子替换、失败原因
     tools.mjs         查找 FFmpeg / LibreOffice
@@ -152,8 +164,8 @@ tests/                Vitest
 推一个标签即可，GitHub Actions 会在 Windows 与 macOS 上构建便携版并挂到 Release：
 
 ```bash
-git tag v2.0.0
-git push origin v2.0.0
+git tag v2.1.0
+git push origin v2.1.0
 ```
 
 ---
@@ -168,7 +180,7 @@ git push origin v2.0.0
 
 ### 模板封面
 
-34 条模板的封面都是本机引擎真实转出来的，而且**每条尽量用不同的原始素材**：5 张不同的样张静物、4 个不同时刻的视频帧、2 段不同的音频波形、Word / PPT / Excel 各自的页面，避免整面墙看起来像同一张图复制出来的。
+34 条模板的封面都是本机引擎真实转出来的，而且**每条都有自己的素材**：7 条各自带标题的短视频、7 段不同音高的音频与对应波形、7 份各自排版的文档页、6 张各自用途的图片样张。模板库里不会出现同一张图被复制到多条卡片上的情况。
 
 ---
 

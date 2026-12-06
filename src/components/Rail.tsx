@@ -13,6 +13,7 @@ interface RailProps {
 const NAV: { id: Page; label: string; icon: IconName }[] = [
   { id: 'converter', label: '转换台', icon: 'convert' },
   { id: 'library', label: '模板库', icon: 'library' },
+  { id: 'ppt', label: 'PPT 工作室', icon: 'doc' },
   { id: 'queue', label: '队列', icon: 'queue' },
 ];
 

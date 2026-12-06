@@ -25,7 +25,10 @@ contextBridge.exposeInMainWorld('forge', {
   addConversion: (request) => ipcRenderer.invoke('queue:add', request),
   addMerge: (request) => ipcRenderer.invoke('queue:add-merge', request),
   addDeck: (request) => ipcRenderer.invoke('queue:add-deck', request),
+  analyzeCover: (filePath) => ipcRenderer.invoke('deck:analyze-cover', filePath),
+  addDeckStyle: (request) => ipcRenderer.invoke('queue:add-deck-style', request),
   cancel: (id) => ipcRenderer.invoke('queue:cancel', id),
+  cancelAll: () => ipcRenderer.invoke('queue:cancel-all'),
   listJobs: () => ipcRenderer.invoke('queue:list'),
   onJob: on('job:update'),
 

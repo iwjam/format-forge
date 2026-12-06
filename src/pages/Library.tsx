@@ -25,13 +25,18 @@ function deltaLabel(template: Template): string | null {
 interface LibraryProps {
   templates: Template[];
   onUse: (template: Template) => void;
+  initialQuery?: string;
 }
 
-export function Library({ templates, onUse }: LibraryProps) {
+export function Library({ templates, onUse, initialQuery = '' }: LibraryProps) {
   const [family, setFamily] = useState<Family | 'all'>('all');
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
   const [active, setActive] = useState<Template | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setQuery(initialQuery);
+  }, [initialQuery]);
 
   // Deep link used by the README screenshots and by future "open this recipe" links.
   useEffect(() => {
@@ -288,7 +293,7 @@ function Preview({ template, detailed = false }: { template: Template; detailed?
   }
 
   if (sample.kind === 'merge') {
-    const stack = sample.stack || ['samples/doc-page.png', 'samples/sheet-page.png', 'samples/deck-page.png'];
+    const stack = sample.stack || ['covers/d-word.png', 'covers/d-sheet.png', 'covers/d-deck.png'];
     return (
       <div className="preview-stage">
         <div className="merge-stack">
@@ -327,7 +332,7 @@ function Preview({ template, detailed = false }: { template: Template; detailed?
 function MotionPreview({ template, motion, detailed }: { template: Template; motion?: string; detailed: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
-  const poster = sampleUrl(template.sample.poster || 'samples/loop-poster.jpg');
+  const poster = sampleUrl(template.sample.poster || 'covers/v-mp4-gif.jpg');
   const source = sampleUrl(motion);
   const isVideo = motion?.endsWith('.mp4') || motion?.endsWith('.webm');
 
@@ -378,8 +383,8 @@ function MotionPreview({ template, motion, detailed }: { template: Template; mot
 function AudioPreview({ template }: { template: Template }) {
   const [playing, setPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
-  const wave = sampleUrl(template.sample.wave || 'samples/wave.png');
-  const source = sampleUrl(template.sample.audio || 'samples/tone.mp3');
+  const wave = sampleUrl(template.sample.wave || 'covers/a-1.png');
+  const source = sampleUrl(template.sample.audio || 'covers/a-1.mp3');
 
   return (
     <div className="preview-stage" style={{ padding: '12px 14px' }}>

@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Icon } from '../components/Icon';
 import { FileRow } from '../components/FileRow';
+import { DirectionPicker } from '../components/DirectionPicker';
 import { humanSize, shortenPath } from '../lib/format';
 import { TEMPLATES } from '../data/templates';
 import type { AppInfo, Job, QueueItem, Settings, Template } from '../types';
@@ -25,8 +26,10 @@ interface ConverterProps {
   onChangeTarget: (id: string, targetId: string) => void;
   onMove: (id: string, direction: -1 | 1) => void;
   onQuality: (quality: Settings['quality']) => void;
-  onOpenLibrary: () => void;
+  onOpenLibrary: (seed?: string) => void;
   onUseTemplate: (template: Template) => void;
+  direction: { from: string; to: string };
+  onDirection: (from: string, to: string) => void;
   onChangeOutput: () => void;
 }
 
@@ -56,6 +59,8 @@ export function Converter({
   onQuality,
   onOpenLibrary,
   onUseTemplate,
+  direction,
+  onDirection,
   onChangeOutput,
 }: ConverterProps) {
   const [over, setOver] = useState(false);
@@ -231,6 +236,15 @@ export function Converter({
             <span className="label">{items.length} 份</span>
           </div>
           <div className="control-body">
+            {!mergeMode && (
+              <DirectionPicker
+                from={direction.from}
+                to={direction.to}
+                onChange={onDirection}
+                onOpenLibrary={onOpenLibrary}
+              />
+            )}
+
             {!mergeMode && (
               <div className="field">
                 <span className="label">质量档位</span>

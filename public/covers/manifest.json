@@ -1,0 +1,245 @@
+{
+  "a-1.flac": {
+    "size": 89533
+  },
+  "a-1.m4a": {
+    "size": 78529
+  },
+  "a-1.mp3": {
+    "size": 130655
+  },
+  "a-1.png": {
+    "size": 2280
+  },
+  "a-1.wav": {
+    "size": 564524
+  },
+  "a-2.flac": {
+    "size": 88501
+  },
+  "a-2.m4a": {
+    "size": 78724
+  },
+  "a-2.mp3": {
+    "size": 130655
+  },
+  "a-2.png": {
+    "size": 2264
+  },
+  "a-2.wav": {
+    "size": 564524
+  },
+  "a-3.flac": {
+    "size": 90023
+  },
+  "a-3.m4a": {
+    "size": 78700
+  },
+  "a-3.mp3": {
+    "size": 130655
+  },
+  "a-3.png": {
+    "size": 2263
+  },
+  "a-3.wav": {
+    "size": 564524
+  },
+  "a-4.flac": {
+    "size": 91331
+  },
+  "a-4.m4a": {
+    "size": 78073
+  },
+  "a-4.mp3": {
+    "size": 130655
+  },
+  "a-4.png": {
+    "size": 2274
+  },
+  "a-4.wav": {
+    "size": 564524
+  },
+  "a-5.flac": {
+    "size": 88173
+  },
+  "a-5.m4a": {
+    "size": 78811
+  },
+  "a-5.mp3": {
+    "size": 130655
+  },
+  "a-5.png": {
+    "size": 2295
+  },
+  "a-5.wav": {
+    "size": 564524
+  },
+  "a-6.flac": {
+    "size": 87685
+  },
+  "a-6.m4a": {
+    "size": 78410
+  },
+  "a-6.mp3": {
+    "size": 130655
+  },
+  "a-6.png": {
+    "size": 2253
+  },
+  "a-6.wav": {
+    "size": 564524
+  },
+  "a-7.flac": {
+    "size": 91656
+  },
+  "a-7.m4a": {
+    "size": 78549
+  },
+  "a-7.mp3": {
+    "size": 130655
+  },
+  "a-7.png": {
+    "size": 2266
+  },
+  "a-7.wav": {
+    "size": 564524
+  },
+  "d-deck.pdf": {
+    "size": 33940
+  },
+  "d-deck.png": {
+    "size": 26307
+  },
+  "d-deck.pptx": {
+    "size": 31088
+  },
+  "d-images.pdf": {
+    "size": 5559703
+  },
+  "d-images.png": {
+    "size": 392026
+  },
+  "d-merge.pdf": {
+    "size": 99170
+  },
+  "d-merge.png": {
+    "size": 43253
+  },
+  "d-outline.pdf": {
+    "size": 24152
+  },
+  "d-outline.png": {
+    "size": 41073
+  },
+  "d-outline.pptx": {
+    "size": 28516
+  },
+  "d-sheet.pdf": {
+    "size": 28859
+  },
+  "d-sheet.png": {
+    "size": 24148
+  },
+  "d-sheet.xlsx": {
+    "size": 5114
+  },
+  "d-word.docx": {
+    "size": 37049
+  },
+  "d-word.pdf": {
+    "size": 66696
+  },
+  "d-word.png": {
+    "size": 43253
+  },
+  "i-alpha-flat.jpg": {
+    "size": 126545
+  },
+  "i-alpha.png": {
+    "size": 1488592
+  },
+  "i-anim-frame.png": {
+    "size": 5735
+  },
+  "i-anim.gif": {
+    "size": 31353
+  },
+  "i-big.jpg": {
+    "size": 462517
+  },
+  "i-photo.jpg": {
+    "size": 292989
+  },
+  "i-photo.png": {
+    "size": 1178464
+  },
+  "i-small.jpg": {
+    "size": 86195
+  },
+  "i-ui.png": {
+    "size": 8463
+  },
+  "i-ui.webp": {
+    "size": 7286
+  },
+  "i-web.jpg": {
+    "size": 79296
+  },
+  "i-web.webp": {
+    "size": 19124
+  },
+  "manifest.json": {
+    "size": 3344
+  },
+  "v-compress.jpg": {
+    "size": 44224
+  },
+  "v-compress.mp4": {
+    "size": 917855
+  },
+  "v-gif-mp4-src.gif": {
+    "size": 383439
+  },
+  "v-gif-mp4.jpg": {
+    "size": 36356
+  },
+  "v-gif-mp4.mp4": {
+    "size": 515056
+  },
+  "v-mkv-mp4.jpg": {
+    "size": 51353
+  },
+  "v-mkv-mp4.mp4": {
+    "size": 490581
+  },
+  "v-mov-mp4.jpg": {
+    "size": 43897
+  },
+  "v-mov-mp4.mp4": {
+    "size": 981406
+  },
+  "v-mp4-gif.gif": {
+    "size": 613474
+  },
+  "v-mp4-gif.jpg": {
+    "size": 37158
+  },
+  "v-mp4-gif.mp4": {
+    "size": 519672
+  },
+  "v-mp4-webm.jpg": {
+    "size": 47418
+  },
+  "v-mp4-webm.mp4": {
+    "size": 479335
+  },
+  "v-mp4-webm.webm": {
+    "size": 112936
+  },
+  "v-old-mp4.jpg": {
+    "size": 50131
+  },
+  "v-old-mp4.mp4": {
+    "size": 489680
+  }
+}

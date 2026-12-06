@@ -7,19 +7,21 @@ import { Rail } from './components/Rail';
 import { Toasts } from './components/Toasts';
 import { Converter } from './pages/Converter';
 import { Library } from './pages/Library';
+import { PptStudio } from './pages/PptStudio';
 import { QueuePage } from './pages/QueuePage';
 import { SettingsPage } from './pages/SettingsPage';
 
 const PAGE_LABEL: Record<Page, string> = {
   converter: 'CONVERTER',
   library: 'TEMPLATES',
+  ppt: 'SLIDES',
   queue: 'JOBS',
   settings: 'SETTINGS',
 };
 
 const INITIAL_PAGE: Page = (() => {
   const value = new URLSearchParams(window.location.search).get('page');
-  return value === 'library' || value === 'queue' || value === 'settings' ? value : 'converter';
+  return value === 'library' || value === 'ppt' || value === 'queue' || value === 'settings' ? value : 'converter';
 })();
 
 type Batch =
@@ -35,6 +37,8 @@ export function App() {
   const [items, setItems] = useState<QueueItem[]>([]);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [batch, setBatch] = useState<Batch>({ mode: 'convert' });
+  const [direction, setDirection] = useState<{ from: string; to: string }>({ from: 'auto', to: 'auto' });
+  const [librarySeed, setLibrarySeed] = useState('');
   const [quality, setQuality] = useState<Settings['quality']>('high');
   const [toasts, setToasts] = useState<Toast[]>([]);
   const notified = useRef(new Set<string>());
@@ -126,7 +130,10 @@ export function App() {
         for (const record of records) {
           if (existing.has(record.path)) continue;
           existing.add(record.path);
-          const targetId = targetOverride || record.defaultTarget || record.targets[0]?.id || '';
+          const preferred =
+            targetOverride || (direction.to !== 'auto' ? direction.to : '');
+          const usable = preferred && record.targets.some((entry) => entry.id === preferred);
+          const targetId = usable ? preferred : record.defaultTarget || record.targets[0]?.id || '';
           next.push({
             id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
             file: record,
@@ -148,7 +155,7 @@ export function App() {
         return next;
       });
     },
-    [api],
+    [api, direction.to],
   );
 
   const pickAndAdd = useCallback(
@@ -244,6 +251,18 @@ export function App() {
     });
   }, []);
 
+  const changeDirection = useCallback((from: string, to: string) => {
+    setDirection({ from, to });
+    if (to === 'auto') return;
+    setItems((prev) =>
+      prev.map((item) => {
+        if (item.jobId) return item;
+        const usable = item.file.targets.some((entry) => entry.id === to);
+        return usable ? { ...item, targetId: to } : item;
+      }),
+    );
+  }, []);
+
   const changeQuality = useCallback(
     (next: Settings['quality']) => {
       setQuality(next);
@@ -301,6 +320,7 @@ export function App() {
       const records = await api.pickFiles({ title: template.title, filters });
       if (!records.length) return;
       setBatch({ mode: 'convert' });
+      setDirection({ from: template.from[0] || 'auto', to: template.to });
       addRecords(records, template.action.targetId, template.action.quality);
       setPage('converter');
       pushToast({
@@ -320,9 +340,9 @@ export function App() {
         event.preventDefault();
         pickAndAdd();
       }
-      if (mod && ['1', '2', '3', '4'].includes(event.key)) {
+      if (mod && ['1', '2', '3', '4', '5'].includes(event.key)) {
         event.preventDefault();
-        setPage((['converter', 'library', 'queue', 'settings'] as Page[])[Number(event.key) - 1]);
+        setPage((['converter', 'library', 'ppt', 'queue', 'settings'] as Page[])[Number(event.key) - 1]);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -365,7 +385,10 @@ export function App() {
       <div className="shell">
         <Rail
           page={page}
-          onNavigate={setPage}
+          onNavigate={(next) => {
+            if (next === 'library') setLibrarySeed('');
+            setPage(next);
+          }}
           activeJobs={activeJobs}
           tools={tools}
           settings={settings}
@@ -392,7 +415,12 @@ export function App() {
               onChangeTarget={changeTarget}
               onMove={moveItem}
               onQuality={changeQuality}
-              onOpenLibrary={() => setPage('library')}
+              direction={direction}
+              onDirection={changeDirection}
+              onOpenLibrary={(seed) => {
+                setLibrarySeed(seed || '');
+                setPage('library');
+              }}
               onUseTemplate={applyTemplate}
               onChangeOutput={async () => {
                 const result = await api.pickOutputDir();
@@ -401,9 +429,37 @@ export function App() {
               }}
             />
           )}
-          {page === 'library' && <Library templates={TEMPLATES} onUse={applyTemplate} />}
+          {page === 'library' && <Library templates={TEMPLATES} onUse={applyTemplate} initialQuery={librarySeed} />}
+          {page === 'ppt' && (
+            <PptStudio
+              onGenerated={(job) => {
+                setJobs((prev) => [job, ...prev.filter((entry) => entry.id !== job.id)]);
+                setPage('queue');
+              }}
+              onToast={pushToast}
+            />
+          )}
           {page === 'queue' && (
-            <QueuePage jobs={jobs} onReveal={(path) => api.reveal(path)} onCancel={(id) => api.cancel(id)} />
+            <QueuePage
+              jobs={jobs}
+              onReveal={(path) => api.reveal(path)}
+              onCancel={(id) => {
+                setJobs((prev) =>
+                  prev.map((job) => (job.id === id ? { ...job, status: 'cancelled', message: '已取消' } : job)),
+                );
+                api.cancel(id).catch(() => {});
+              }}
+              onCancelAll={() => {
+                setJobs((prev) =>
+                  prev.map((job) =>
+                    job.status === 'running' || job.status === 'queued'
+                      ? { ...job, status: 'cancelled', message: '已取消' }
+                      : job,
+                  ),
+                );
+                api.cancelAll().catch(() => {});
+              }}
+            />
           )}
           {page === 'settings' && (
             <SettingsPage

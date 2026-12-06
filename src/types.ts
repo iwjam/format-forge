@@ -1,4 +1,4 @@
-export type Page = 'converter' | 'library' | 'queue' | 'settings';
+export type Page = 'converter' | 'library' | 'ppt' | 'queue' | 'settings';
 
 export type Family = 'image' | 'audio' | 'video' | 'document' | 'text';
 
@@ -43,6 +43,18 @@ export interface QueueItem {
 
 export type JobStatus = 'queued' | 'running' | 'done' | 'error' | 'cancelled';
 
+export interface CoverStyle {
+  name: string;
+  source: 'pptx' | 'image';
+  width: number;
+  height: number;
+  title: string;
+  subtitle: string;
+  titleSize: number;
+  colors: { paper: string; ink: string; accent: string; muted: string; soft: string };
+  fonts: { heading: string; body: string };
+}
+
 export interface JobOutput {
   path: string;
   name: string;
@@ -54,7 +66,7 @@ export interface JobOutput {
 
 export interface Job {
   id: string;
-  type: 'convert' | 'merge-pdf' | 'merge-pptx' | 'deck';
+  type: 'convert' | 'merge-pdf' | 'merge-pptx' | 'deck' | 'deck-style';
   status: JobStatus;
   progress: number;
   message: string;

@@ -1,4 +1,4 @@
-import type { AppInfo, FileRecord, Job, Settings, TargetFormat, Tools } from '../types';
+import type { AppInfo, CoverStyle, FileRecord, Job, Settings, TargetFormat, Tools } from '../types';
 
 export interface ForgeApi {
   info(): Promise<AppInfo>;
@@ -15,7 +15,15 @@ export interface ForgeApi {
   }): Promise<Job>;
   addMerge(request: { mode: 'pdf' | 'pptx'; files: FileRecord[] }): Promise<Job>;
   addDeck(request: { file: FileRecord; theme?: string; ratio?: string }): Promise<Job>;
+  analyzeCover(filePath: string): Promise<CoverStyle>;
+  addDeckStyle(request: {
+    style: CoverStyle;
+    outlineText: string;
+    agenda?: boolean;
+    closing?: boolean;
+  }): Promise<Job>;
   cancel(id: string): Promise<boolean>;
+  cancelAll(): Promise<number>;
   listJobs(): Promise<Job[]>;
   onJob(callback: (job: Job) => void): () => void;
 
@@ -186,7 +194,20 @@ function mockBridge(): ForgeApi {
     addConversion: async () => jobs[0],
     addMerge: async () => jobs[0],
     addDeck: async () => jobs[0],
+    analyzeCover: async () => ({
+      name: '示例封面',
+      source: 'pptx',
+      width: 12192000,
+      height: 6858000,
+      title: '示例演示',
+      subtitle: '延续封面风格生成',
+      titleSize: 40,
+      colors: { paper: 'F5F6F7', ink: '1F2329', accent: '1677FF', muted: '646A73', soft: 'E8F3FF' },
+      fonts: { heading: 'Microsoft YaHei', body: 'Microsoft YaHei' },
+    }),
+    addDeckStyle: async () => jobs[0],
     cancel: async () => true,
+    cancelAll: async () => 0,
     listJobs: async () => jobs,
     onJob: () => () => {},
     getSettings: async () => settings,
