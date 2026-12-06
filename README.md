@@ -2,6 +2,7 @@
   <img src="build/icon.png" width="88" alt="FormatForge" />
   <h1>格式工坊 · FormatForge</h1>
   <p><strong>把文件，换成你要的格式。</strong><br />34 条转换模板，全部在本机完成 —— 不上传、不注册、不联网。</p>
+  <p><sub>A local-first file converter for Windows &amp; macOS. No uploads, no account.</sub></p>
   <p>
     <a href="../../releases/latest"><img alt="下载" src="https://img.shields.io/badge/下载-Windows%20便携版-E2521C?style=flat-square" /></a>
     <img alt="license" src="https://img.shields.io/badge/license-MIT-191710?style=flat-square" />
@@ -34,6 +35,10 @@
 - **文件不出本机**：转换全程只读写你自己的磁盘，没有账号、没有云、没有遥测。
 - **能真的转，不是演示**：音视频走 FFmpeg，Office 文档走 LibreOffice，文本与 PDF 拼接是应用自己实现的。
 - **失败要说清楚**：缺引擎、文件损坏、目标磁盘写不进去，都会明确告诉你是哪一步，而不是一直转圈。
+
+### 为什么做这个
+
+在线转换的流程是：上传 → 等 → 限大小 → 看广告。文件只要离开本机，就有隐私成本。格式工坊把这一步拿掉：转换只读写本地磁盘，断网也能用。
 
 ### 模板库
 
