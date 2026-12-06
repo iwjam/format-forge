@@ -9,6 +9,7 @@ const { app, BrowserWindow, Menu, dialog, ipcMain, shell, nativeTheme, protocol,
 import { detectTools, clearToolCache } from './engine/tools.mjs';
 import { analyzeFile, makeThumb } from './engine/analyze.mjs';
 import { analyzeCover } from './engine/cover.mjs';
+import { detectDocument, photoPreview, scanPreview } from './engine/scan.mjs';
 import { JobQueue } from './engine/jobs.mjs';
 import { loadSettings, saveSettings } from './engine/settings.mjs';
 import { resolveOutputDir, logExport } from './engine/output.mjs';
@@ -301,6 +302,45 @@ function registerIpc() {
     if (!request?.style) throw new Error('还没有读取封面');
     if (!String(request.outlineText || '').trim()) throw new Error('大纲是空的');
     return queue.addDeckStyle(request);
+  });
+
+  const withScanWork = async (task) => {
+    const workDir = path.join(app.getPath('temp'), 'formatforge', `scan-${Date.now()}-${Math.random().toString(16).slice(2)}`);
+    await fsp.mkdir(workDir, { recursive: true });
+    try {
+      return await task(workDir, await detectTools());
+    } finally {
+      await fsp.rm(workDir, { recursive: true, force: true }).catch(() => {});
+    }
+  };
+
+  ipcMain.handle('scan:detect', async (_event, filePath) => {
+    if (!filePath || !fs.existsSync(filePath)) throw new Error('图片不存在');
+    return withScanWork((workDir, tools) => detectDocument({ filePath, tools, workDir }));
+  });
+
+  ipcMain.handle('scan:photo', async (_event, filePath) => {
+    if (!filePath || !fs.existsSync(filePath)) throw new Error('图片不存在');
+    return withScanWork((workDir, tools) => photoPreview({ filePath, tools, workDir }));
+  });
+
+  ipcMain.handle('scan:preview', async (_event, request) => {
+    if (!request?.filePath || !fs.existsSync(request.filePath)) throw new Error('图片不存在');
+    return withScanWork((workDir, tools) =>
+      scanPreview({
+        filePath: request.filePath,
+        corners: request.corners,
+        filter: request.filter,
+        tools,
+        workDir,
+      }),
+    );
+  });
+
+  ipcMain.handle('queue:add-scan', async (_event, request) => {
+    if (!queue) throw new Error('队列还没有准备好');
+    if (!Array.isArray(request?.pages) || !request.pages.length) throw new Error('还没有可导出的页面');
+    return queue.addScan(request);
   });
 
   ipcMain.handle('queue:cancel', (_event, id) => queue?.cancel(id) || false);
