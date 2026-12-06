@@ -26,6 +26,16 @@
 
 > 应用没有代码签名证书，Windows 首次运行会提示「Windows 已保护你的电脑」。点「更多信息 → 仍要运行」即可。所有免费开源软件都是这个待遇。
 
+### 怎么确认不是病毒
+
+未签名 + 新软件 + 内置 FFmpeg，容易被 SmartScreen 和杀软按启发式误判——这是身份和信誉问题，不是代码问题。想自己核实：
+
+1. 下载 `SHA256SUMS.txt`，和本地文件对一下哈希
+2. 用 GitHub CLI 验证构建来源：`gh attestation verify FormatForge-*.zip --repo iwjam/format-forge`
+3. 源码全公开，按下面「开发」一节可以自己构建，比对产物
+
+这三个都不需要信任我，只需要信任哈希和 GitHub 的构建记录。
+
 ---
 
 ## 它是什么
