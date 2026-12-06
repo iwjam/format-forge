@@ -21,7 +21,7 @@
 | 系统 | 文件 | 说明 |
 |---|---|---|
 | Windows 10/11 x64 | `FormatForge-2.0.0-win-x64.zip` | 解压到任意文件夹，双击运行 |
-| macOS（Intel / Apple Silicon） | `FormatForge-2.0.0-mac-*.zip` | 首次打开需右键 →「打开」 |
+| macOS Apple Silicon | `FormatForge-2.0.0-mac-arm64.zip` | 首次打开需右键 →「打开」 |
 
 > 应用没有代码签名证书，Windows 首次运行会提示「Windows 已保护你的电脑」。点「更多信息 → 仍要运行」即可。所有免费开源软件都是这个待遇。
 
