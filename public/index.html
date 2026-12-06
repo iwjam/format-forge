@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>格式工坊 · 本地文件格式转换</title>
+    <meta name="description" content="音视频互转、图片转换、文档格式互转、PPT ⇄ PDF。全部在本机完成。" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <svg class="sprite" aria-hidden="true">
+      <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" /><circle cx="6.5" cy="18" r="2.5" /><circle cx="16.5" cy="16" r="2.5" /></symbol>
+      <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4" /></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="m4 18 5-5 4 4 3-3 4 4" /></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /><circle cx="12" cy="15" r="1.4" /></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5" /><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" /></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5" /><path d="M4 19h16" /></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" /></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4z" /><path d="M12 9v5M12 17.5v.5" /></symbol>
+      <symbol id="i-zip" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z" /><path d="M9 3v6h4M9 9h4M11 12v2M11 16v2" /></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" /></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18" /></symbol>
+    </svg>
+
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="/">
+          <span class="mark"><svg><use href="#i-arrow" /></svg></span>
+          <span class="brand-text">
+            <b>格式工坊</b>
+            <i>FORMATFORGE</i>
+          </span>
+        </a>
+        <div class="top-actions">
+          <span class="pill" id="pill-ffmpeg"><i class="dot"></i><span>FFmpeg 检测中</span></span>
+          <span class="pill" id="pill-office"><i class="dot"></i><span>Office 检测中</span></span>
+          <button class="ghost small" id="btn-tools" type="button">合并 / 生成</button>
+          <button class="ghost small" id="btn-formats" type="button">支持的格式</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span>本地转换 · 不上传</p>
+          <h1>把文件，<br />换成你要的<span class="accent">格式</span>。</h1>
+          <p class="lede">
+            音视频互转、图片转换、文档格式互转、PPT ⇄ PDF；还能合并 PDF / PPT、用大纲生成演示稿。拖进来，选个格式，直接拿走——所有处理都在你的电脑上完成。
+          </p>
+          <ul class="chips" aria-label="常用转换">
+            <li>Markdown → HTML</li>
+            <li>MP4 → GIF</li>
+            <li>PPT → PDF</li>
+            <li>PDF → PPT</li>
+            <li>合并 / 生成</li>
+          </ul>
+          <div class="hero-note">
+            <svg><use href="#i-spark" /></svg>
+            <span>批量转换、原画质、保留封面与歌曲信息</span>
+          </div>
+        </div>
+
+        <div class="drop-card" id="drop">
+          <input id="file-input" type="file" multiple hidden />
+          <div class="drop-inner">
+            <div class="drop-icon"><svg><use href="#i-upload" /></svg></div>
+            <p class="drop-title">拖拽文件到这里</p>
+            <p class="drop-sub">或 <button class="link" id="btn-pick" type="button">点击选择文件</button></p>
+            <p class="drop-kbd">也支持 <kbd>Ctrl</kbd> + <kbd>V</kbd> 粘贴</p>
+            <p class="drop-tags">MD · CSV · MP3 · FLAC · MP4 · MOV · PPT · PDF · PNG</p>
+          </div>
+          <div class="drop-limit">单文件最大 1 GB · 支持批量</div>
+        </div>
+      </section>
+
+      <section class="queue" id="queue-section" hidden>
+        <div class="queue-head">
+          <h2>转换队列 <span id="queue-count" class="count"></span></h2>
+          <div class="queue-actions">
+            <button class="ghost small" id="btn-clear" type="button">清空列表</button>
+          </div>
+        </div>
+        <div class="list" id="list"></div>
+      </section>
+
+      <section class="tip" id="empty-tip">
+        <span class="tip-line"></span>
+        <p>还没有文件。拖一首歌、一段视频或一份 PPT 进来试试。</p>
+        <span class="tip-line"></span>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap foot-inner">
+        <p>格式工坊 · 本地转换，文件不会离开这台电脑</p>
+        <div class="foot-links">
+          <button class="link" id="btn-open-output" type="button">打开输出文件夹</button>
+          <span>·</span>
+          <span>FFmpeg + LibreOffice</span>
+        </div>
+      </div>
+    </footer>
+
+    <div class="dock" id="dock" hidden>
+      <div class="dock-inner">
+        <p id="dock-summary">0 个文件</p>
+        <div class="dock-actions">
+          <button class="btn ghost-light" id="btn-zip" type="button" disabled>
+            <svg><use href="#i-zip" /></svg>全部下载 ZIP
+          </button>
+          <button class="btn accent" id="btn-start" type="button">开始转换</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <dialog id="formats-dialog" class="dialog">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow"><span></span>FORMAT MATRIX</p>
+          <h2>支持的格式</h2>
+        </div>
+        <button class="icon-btn" id="btn-close-dialog" type="button" aria-label="关闭"><svg><use href="#i-x" /></svg></button>
+      </div>
+      <div class="dialog-body">
+        <div class="matrix">
+          <article>
+            <h3>加密音乐</h3>
+          </article>
+          <article>
+            <h3>音频</h3>
+            <p class="matrix-main">MP3 · FLAC · WAV · M4A · AAC · OGG · Opus · WMA · AIFF</p>
+            <p>任意方向互转，三档质量。视频文件也可以直接提取音轨。</p>
+          </article>
+          <article>
+            <h3>视频</h3>
+            <p class="matrix-main">MP4 · MKV · MOV · WebM · AVI · GIF</p>
+            <p>H.264 / VP9 编码，自动按「高品质 / 标准 / 小体积」缩放，常见播放器与网页通吃。</p>
+          </article>
+          <article>
+            <h3>图片</h3>
+            <p class="matrix-main">PNG · JPG · WebP · BMP · TIFF</p>
+            <p>保留透明通道；质量档位控制压缩率与最大边长。</p>
+          </article>
+          <article>
+            <h3>文档 / PDF</h3>
+            <p class="matrix-main">PPT · PPTX · DOC · DOCX · XLS · XLSX → PDF</p>
+            <p>内置 LibreOffice 引擎，保留字体、版式与分页。Word 还可导出 TXT / DOCX，Excel 可导出 XLSX。</p>
+          </article>
+          <article>
+            <h3>合并与生成</h3>
+            <p class="matrix-main">PDF 合并 · 图片转 PDF · PPT 合并 · 大纲生成 PPT</p>
+            <p>多个 PDF / 图片 / Office 文件合成一份 PDF；多份 PPT 合并时保留母版与文字；写一份 Markdown 大纲即可生成可编辑的演示稿。</p>
+          </article>
+          <article>
+            <h3>PDF → 可编辑格式</h3>
+            <p class="matrix-main">PDF → PPT（逐页幻灯片）· PDF → PNG 图片包</p>
+            <p>PDF 每一页会渲染成高清图片，铺满一张幻灯片，版式 1:1 保留；文字为图片、不可编辑。适合把扫描件或定稿 PDF 做成演示文稿。</p>
+          </article>
+        </div>
+        <div class="dialog-note">
+          <svg><use href="#i-check" /></svg>
+          <p>所有转换都在本机进程内完成，不会上传到任何服务器。输出默认保存在项目下的 <code>data/outputs</code>。</p>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <p id="dialog-env">正在检测运行环境…</p>
+        <button class="btn accent" id="btn-dialog-ok" type="button">知道了</button>
+      </div>
+    </dialog>
+
+    <dialog id="tools-dialog" class="dialog tools-dialog">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow"><span></span>MERGE &amp; GENERATE</p>
+          <h2>合并与生成</h2>
+        </div>
+        <button class="icon-btn" id="btn-close-tools" type="button" aria-label="关闭"><svg><use href="#i-x" /></svg></button>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" id="tab-merge" data-tab="merge" type="button" role="tab" aria-selected="true">合并文件</button>
+        <button class="tab" id="tab-generate" data-tab="generate" type="button" role="tab" aria-selected="false">生成 PPT</button>
+      </div>
+
+      <div class="dialog-body tool-body">
+        <section class="tool-panel" id="panel-merge" role="tabpanel">
+          <button class="mini-drop" id="merge-drop" type="button">
+            <span class="mini-drop-icon"><svg><use href="#i-upload" /></svg></span>
+            <span class="mini-drop-text"><b>添加 PDF、图片或 PPT</b><em>支持多选与拖拽，按列表顺序合并</em></span>
+          </button>
+          <input id="merge-input" type="file" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff,.gif,.ppt,.pptx,.odp" />
+
+          <ul class="merge-list" id="merge-list"></ul>
+          <p class="tool-empty" id="merge-empty">还没有文件。先添加两份以上，再开始合并。</p>
+
+          <div class="tool-options">
+            <label class="tool-field">
+              <span>输出格式</span>
+              <select id="merge-output">
+                <option value="pdf">PDF（PDF / 图片合并）</option>
+                <option value="pptx">PPT（PPT / PDF / 图片）</option>
+              </select>
+            </label>
+            <label class="tool-field grow">
+              <span>文件名</span>
+              <input id="merge-title" type="text" placeholder="合并结果" />
+            </label>
+          </div>
+          <p class="tool-hint" id="merge-hint">PDF 页面保持矢量文字；PPT 会先转成 PDF 再合并，版式不变。</p>
+
+          <div class="tool-progress" id="merge-progress" hidden>
+            <div class="bar"><i></i></div>
+            <span class="tool-status" id="merge-status">准备中…</span>
+          </div>
+          <p class="tool-error" id="merge-error" hidden></p>
+
+          <div class="tool-actions">
+            <div class="tool-result" id="merge-result" hidden>
+              <a class="btn accent" id="merge-download" download><svg><use href="#i-download" /></svg>下载合并结果</a>
+              <button class="icon-btn" id="merge-reveal" type="button" title="在文件夹中显示"><svg><use href="#i-folder" /></svg></button>
+            </div>
+            <button class="btn accent" id="merge-start" type="button">开始合并</button>
+          </div>
+        </section>
+
+        <section class="tool-panel" id="panel-generate" role="tabpanel" hidden>
+          <div class="tool-options">
+            <label class="tool-field grow">
+              <span>演示文稿标题</span>
+              <input id="gen-title" type="text" placeholder="留空则使用大纲里的 # 标题" />
+            </label>
+            <label class="tool-field">
+              <span>主题</span>
+              <select id="gen-theme"></select>
+            </label>
+            <label class="tool-field">
+              <span>比例</span>
+              <select id="gen-ratio">
+                <option value="16:9">16:9 宽屏</option>
+                <option value="4:3">4:3 标准</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="tool-field full">
+            <span class="gen-label">大纲（Markdown）<em class="gen-count" id="gen-count">预计 1 页</em></span>
+            <textarea id="gen-markdown" spellcheck="false" placeholder="# 演示标题
+一句副标题
+
+## 第一页标题
+- 一个要点
+- 另一个要点
+  - 二级要点
+
+## 第二页标题
+- 要点
+
+# 章节标题
+## 章节下的一页
+- 要点"></textarea>
+          </label>
+
+          <ol class="gen-outline" id="gen-outline"></ol>
+          <p class="tool-hint"><code>#</code> 封面 / 章节　<code>##</code> 新页　<code>-</code> 要点（缩进两级）　<code>###</code> 小标题　<code>&gt;</code> 备注</p>
+
+          <div class="tool-progress" id="gen-progress" hidden>
+            <div class="bar"><i></i></div>
+            <span class="tool-status">生成中…</span>
+          </div>
+          <p class="tool-error" id="gen-error" hidden></p>
+
+          <div class="tool-actions">
+            <div class="tool-result" id="gen-result" hidden>
+              <a class="btn accent" id="gen-download" download><svg><use href="#i-download" /></svg>下载生成的 PPT</a>
+              <button class="icon-btn" id="gen-reveal" type="button" title="在文件夹中显示"><svg><use href="#i-folder" /></svg></button>
+            </div>
+            <button class="btn accent" id="gen-start" type="button">生成并下载</button>
+          </div>
+        </section>
+      </div>
+    </dialog>
+
+    <template id="card-template">
+      <article class="card">
+        <div class="thumb"><svg class="thumb-icon"><use href="#i-file" /></svg><img alt="" hidden /></div>
+        <div class="info">
+          <div class="name-row">
+            <h3 class="name"></h3>
+            <span class="badge"></span>
+          </div>
+          <p class="sub"></p>
+          <p class="meta"></p>
+        </div>
+        <div class="controls">
+          <label class="field">
+            <span>转为</span>
+            <select class="target"></select>
+          </label>
+          <label class="field quality-field">
+            <span>质量</span>
+            <select class="quality">
+              <option value="high">高品质</option>
+              <option value="medium">标准</option>
+              <option value="low">小体积</option>
+            </select>
+          </label>
+          <button class="btn accent convert" type="button">开始转换</button>
+          <a class="btn done-btn download" download hidden><svg><use href="#i-download" /></svg>下载</a>
+          <button class="icon-btn reveal" type="button" title="在文件夹中显示" hidden><svg><use href="#i-folder" /></svg></button>
+          <button class="icon-btn cancel" type="button" title="取消" hidden><svg><use href="#i-x" /></svg></button>
+        </div>
+        <div class="progress" hidden>
+          <div class="bar"><i></i></div>
+          <span class="status-text"></span>
+        </div>
+        <p class="error" hidden></p>
+      </article>
+    </template>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

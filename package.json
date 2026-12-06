@@ -1,0 +1,14 @@
+{
+  "name": "format-forge",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "格式工坊 —— 本地文件格式转换、PDF/PPT 合并、大纲生成 PPT",
+  "scripts": {
+    "start": "node server.mjs",
+    "start:no-open": "node server.mjs --no-open"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
