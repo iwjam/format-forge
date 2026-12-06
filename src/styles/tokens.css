@@ -1,0 +1,223 @@
+/* ------------------------------------------------------------------ tokens */
+/* Light product palette in the domestic-app vernacular (Feishu / Ant Design):
+   #F5F6F7 canvas, white rounded cards, one blue primary, friendly greys.
+   Media wells stay dark so photos, GIFs and waveforms keep their contrast. */
+
+:root {
+  --gray-25: #fafbfc;
+  --gray-50: #f5f6f7;
+  --gray-100: #f2f3f5;
+  --gray-150: #eff0f1;
+  --gray-200: #e5e6eb;
+  --gray-300: #d0d3d6;
+  --gray-400: #c9cdd4;
+  --gray-500: #8f959e;
+  --gray-600: #646a73;
+  --gray-700: #4e5969;
+  --gray-800: #373c43;
+  --gray-900: #1f2329;
+
+  --blue-50: #f0f7ff;
+  --blue-100: #e8f3ff;
+  --blue-200: #bedaff;
+  --blue-400: #4096ff;
+  --blue-500: #1677ff;
+  --blue-600: #0958d9;
+  --blue-700: #003eb3;
+
+  --green-500: #00b578;
+  --orange-500: #ff8f1f;
+  --red-500: #f54a45;
+
+  /* media well — stays dark under photos and code */
+  --ink-900: #101216;
+  --ink-800: #161a1f;
+  --ink-700: #1e2329;
+  --paper-100: #f2efe9;
+
+  /* spacing — 4/8 grid */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-12: 48px;
+  --s-16: 64px;
+  --s-20: 80px;
+
+  /* radii — domestic product family: 4 / 8 / 12 / pill */
+  --r-1: 8px;
+  --r-2: 12px;
+  --r-pill: 999px;
+
+  /* type */
+  --font-sans: 'IBM Plex Sans', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC',
+    sans-serif;
+  --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --t-11: 11px;
+  --t-12: 12px;
+  --t-13: 13px;
+  --t-14: 14px;
+  --t-16: 16px;
+  --t-20: 20px;
+  --t-26: 24px;
+  --t-34: 32px;
+
+  /* motion beats */
+  --beat-1: 90ms;
+  --beat-2: 140ms;
+  --beat-3: 220ms;
+  --beat-4: 340ms;
+  --ease-out: cubic-bezier(0.2, 0.72, 0.2, 1);
+  --ease-in: cubic-bezier(0.5, 0, 0.9, 0.4);
+
+  /* semantic */
+  --color-bg: var(--gray-50);
+  --color-surface: #ffffff;
+  --color-surface-sunken: var(--gray-100);
+  --color-text: var(--gray-900);
+  --color-text-soft: var(--gray-800);
+  --color-text-muted: var(--gray-600);
+  --color-border: var(--gray-200);
+  --color-border-strong: var(--gray-400);
+  --color-accent: var(--blue-500);
+  --color-accent-hover: var(--blue-400);
+  --color-accent-deep: var(--blue-600);
+  --color-accent-wash: var(--blue-100);
+  --color-on-accent: #ffffff;
+  --color-live: var(--blue-500);
+  --color-live-deep: var(--blue-600);
+
+  --color-stage: var(--ink-900);
+  --color-stage-sunken: #0a0c0f;
+  --color-stage-line: #262b31;
+  --color-stage-line-strong: #363c44;
+  --color-stage-text: var(--paper-100);
+  --color-stage-muted: #8a9095;
+
+  --chrome-bg: #ffffff;
+  --chrome-raise: var(--gray-100);
+  --chrome-text: var(--gray-900);
+  --chrome-muted: var(--gray-600);
+  --chrome-faint: var(--gray-500);
+  --chrome-line: var(--gray-200);
+
+  --shadow-card: 0 2px 8px rgb(31 35 41 / 0.06);
+  --shadow-card-hover: 0 8px 24px rgb(31 35 41 / 0.1);
+  --shadow-overlay: 0 12px 40px rgb(31 35 41 / 0.16);
+  --shadow-page: 0 10px 24px -12px rgb(0 0 0 / 0.5);
+
+  --rail-w: 208px;
+  --titlebar-h: 44px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--t-14);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background: var(--blue-200);
+  color: var(--gray-900);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Chromium scrollbars, themed instead of left at default */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--gray-300) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gray-300);
+  border: 3px solid var(--color-bg);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gray-400);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  font-family: var(--font-sans);
+  font-size: var(--t-12);
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

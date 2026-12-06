@@ -1,0 +1,193 @@
+<div align="center">
+  <img src="build/icon.png" width="88" alt="FormatForge" />
+  <h1>格式工坊 · FormatForge</h1>
+  <p><strong>把文件，换成你要的格式。</strong><br />34 条转换模板，全部在本机完成 —— 不上传、不注册、不联网。</p>
+  <p>
+    <a href="../../releases/latest"><img alt="下载" src="https://img.shields.io/badge/下载-Windows%20便携版-E2521C?style=flat-square" /></a>
+    <img alt="license" src="https://img.shields.io/badge/license-MIT-191710?style=flat-square" />
+    <img alt="platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS-191710?style=flat-square" />
+    <img alt="electron" src="https://img.shields.io/badge/Electron-45-191710?style=flat-square" />
+  </p>
+</div>
+
+![格式工坊转换台](docs/screenshot.png)
+
+---
+
+## 下载
+
+到 [Releases](../../releases/latest) 下载对应系统的压缩包，解压后双击 `FormatForge.exe` 即可，不需要安装 Node、FFmpeg 或任何运行库。
+
+| 系统 | 文件 | 说明 |
+|---|---|---|
+| Windows 10/11 x64 | `FormatForge-2.0.0-win-x64.zip` | 解压到任意文件夹，双击运行 |
+| macOS（Intel / Apple Silicon） | `FormatForge-2.0.0-mac-*.zip` | 首次打开需右键 →「打开」 |
+
+> 应用没有代码签名证书，Windows 首次运行会提示「Windows 已保护你的电脑」。点「更多信息 → 仍要运行」即可。所有免费开源软件都是这个待遇。
+
+---
+
+## 它是什么
+
+一个本地优先的格式转换台。不是网页版、不需要上传，也没有会员和广告。
+
+- **文件不出本机**：转换全程只读写你自己的磁盘，没有账号、没有云、没有遥测。
+- **能真的转，不是演示**：音视频走 FFmpeg，Office 文档走 LibreOffice，文本与 PDF 拼接是应用自己实现的。
+- **失败要说清楚**：缺引擎、文件损坏、目标磁盘写不进去，都会明确告诉你是哪一步，而不是一直转圈。
+
+### 模板库
+
+打开「模板库」会看到 34 条转换，按图片 / 音频 / 视频 / 文档 / 文本分成五类。每张卡片的样张都是本机引擎真实转出来的，不是示意图。
+
+![模板库](docs/library.png)
+
+点任意一张卡片可以看说明和样张对比，然后直接带着目标格式回到转换台。
+
+---
+
+## 支持的转换
+
+### 图片
+
+PNG、JPG、WebP、BMP、TIFF 互转；GIF 取首帧；按长边压到 1600px 做「照片瘦身」。质量档位同时控制压缩率与最大边长。
+
+### 音频
+
+MP3、FLAC、WAV、M4A、AAC、OGG、Opus、WMA、AIFF 任意方向互转；从视频里直接抽音轨。
+
+**NCM 解密**：网易云下载的加密容器，解出原始音频（MP3 / FLAC，不重编码），并保留封面、歌名、歌手、专辑信息。只用于你有权使用的文件。
+
+### 视频
+
+MP4、MKV、MOV、WebM、AVI、GIF 互转；MP4 → GIF 带调色板优化；视频压缩到 720p；视频 → MP3。
+
+### 文档
+
+Word / Excel / PPT / ODT / RTF → PDF；PDF 合并、PPT 合并；多张图片合成一份 PDF；一份 Markdown 大纲直接排成 PPTX（内置四套配色，生成后还能继续编辑）。
+
+> 文档类需要本机安装 [LibreOffice](https://www.libreoffice.org/)（免费）。没装时界面会直接标出来，并把文档模板置灰，不会让你转到一半才失败。
+
+### 文本
+
+Markdown → HTML / 纯文本；JSON ⇄ CSV（嵌套字段用点号拍平）；SRT ⇄ VTT；乱码 / BOM / CRLF 一次性修成 UTF-8 + LF。
+
+全部手写实现，不依赖任何 npm 包。
+
+---
+
+## 怎么用
+
+1. 把文件拖进窗口，或按 `Ctrl+O` 选择文件。
+2. 每个文件右侧点「→ 格式」，挑一个目标格式；也可以在右侧面板统一改质量档位和输出位置。
+3. 点「开始转换」。完成后会提示实际保存路径，点「在文件夹中显示」就能拿到文件。
+
+快捷键：`Ctrl+O` 添加文件 · `Ctrl+1..4` 切换页面 · `Ctrl+K` 搜索模板 · `Esc` 关闭详情。
+
+---
+
+## 引擎
+
+| 功能 | 需要什么 | 没有时 |
+|---|---|---|
+| 图片、音频、视频、GIF | FFmpeg | 相关模板标灰，设置页给出下载入口 |
+| Word / Excel / PPT ⇄ PDF | LibreOffice | 文档模板标灰，其余功能照常 |
+| 文本、PDF 合并、大纲成稿、NCM | 无 | 一直可用 |
+
+应用启动时自动在 `PATH`、常见安装目录和程序自带目录里找引擎；也可以在设置页点「重新检测引擎」。检测结果会出现在左下角和设置页里。
+
+---
+
+## 开发
+
+需要 Node.js 22+。
+
+```bash
+npm install
+npm run dev        # Vite + Electron 热更新
+npm test           # Vitest：格式表、文本转换、PDF/PPTX、引擎主流程
+npm run build      # 只构建渲染进程
+npm run package    # 打包便携版到 release/
+npm run package -- --zip   # 额外打一个 zip
+```
+
+仓库里的样张由脚本重新生成（需要本机 FFmpeg + LibreOffice + Python 依赖）：
+
+```bash
+py -3.12 -m pip install pillow numpy python-docx python-pptx openpyxl pymupdf
+py -3.12 scripts/build-samples.py
+```
+
+### 目录
+
+```
+electron/
+  main.mjs            窗口、IPC、协议、生命周期
+  preload.mjs         暴露给界面的窄接口（无 node 权限）
+  engine/
+    index.mjs         引擎门面（任务队列入口）
+    analyze.mjs       读取文件、判断类型、取缩略图
+    convert.mjs       单文件转换路由（文本 / 媒体 / 文档 / NCM）
+    merge.mjs         PDF 合并、PPT 合并、大纲成稿
+    jobs.mjs          两条并发的任务队列 + 节流进度
+    output.mjs        写入磁盘：备选目录链、原子替换、失败原因
+    tools.mjs         查找 FFmpeg / LibreOffice
+    lib/              FFmpeg 参数表、文本转换、PDF、PPTX、ZIP、NCM
+src/
+  pages/              转换台、模板库、队列、设置
+  components/         标题栏、导航、文件行、模板卡、提示
+  data/templates.ts   34 条模板（含样张与说明）
+  styles/             token（三层）+ 布局
+scripts/              开发启动、打包、样张生成
+tests/                Vitest
+```
+
+**数据流**：渲染进程只拿到文件路径和元数据；转换在 Electron 主进程里跑，进度通过 IPC 单向上报；主进程从不把整个文件读进内存再传给界面。
+
+**输出策略**：先写临时文件再原子改名；如果目标文件夹不可写（只读、满盘、被杀毒软件锁住），自动退到桌面 → 文档 → 下载 → 应用目录 → 临时目录，并把实际路径显示出来。失败的完整原因写进 `export.log`。
+
+---
+
+## 发版
+
+推一个标签即可，GitHub Actions 会在 Windows 与 macOS 上构建便携版并挂到 Release：
+
+```bash
+git tag v2.0.0
+git push origin v2.0.0
+```
+
+---
+
+## 设计
+
+界面按国内桌面工具最熟悉的那套语言来做：**浅灰画布 + 白色圆角卡片 + 柔和阴影**，主操作统一用蓝色 `#1677FF`，成功 / 警告 / 错误各有固定语义色，不再靠“黑白米色 + 一个强调色”那套编辑风。
+
+图片、GIF、波形和代码样张统一放进**深色媒体槽**，保证缩略图的对比度；圆角只有 8px（控件）和 12px（卡片）两档，数字用等宽表格数字。
+
+动效只有两处：文件进入队列时按 40ms 错峰进入；转换时队列行底部一条 2px 蓝色进度条。`prefers-reduced-motion` 下全部关闭。
+
+### 模板封面
+
+34 条模板的封面都是本机引擎真实转出来的，而且**每条尽量用不同的原始素材**：5 张不同的样张静物、4 个不同时刻的视频帧、2 段不同的音频波形、Word / PPT / Excel 各自的页面，避免整面墙看起来像同一张图复制出来的。
+
+---
+
+## 已知限制
+
+- **PDF → Word / PPT** 不做：还原排版的效果普遍很差，与其给个难看的结果，不如不做。
+- **Office 转换**依赖 LibreOffice 的过滤器，个别老格式可能失败。
+- **音视频**依赖 FFmpeg 的编码器支持，冷门格式请先看错误提示。
+- 批量任务是两条并发，没有做并行加速。
+- 安装包约 180–220 MB：Electron 自带 Chromium + Node，这是「能转音视频」的体积代价。后续会评估更小的运行时。
+
+---
+
+## 许可
+
+MIT。用、改、商用都行，保留版权声明即可。
+
+第三方组件许可见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+
+---
+
+<sub>FormatForge is a local-first file format converter for Windows and macOS. 34 conversion recipes, real sample assets, no uploads, no accounts. Built with Electron + React + TypeScript.</sub>

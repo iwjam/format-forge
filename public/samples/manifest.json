@@ -1,0 +1,137 @@
+{
+  "deck-page.png": {
+    "size": 36848
+  },
+  "deck.pdf": {
+    "size": 49858
+  },
+  "doc-page.png": {
+    "size": 86795
+  },
+  "doc.pdf": {
+    "size": 93350
+  },
+  "loop-frame.png": {
+    "size": 237481
+  },
+  "loop-poster-1.jpg": {
+    "size": 124401
+  },
+  "loop-poster-2.jpg": {
+    "size": 122889
+  },
+  "loop-poster-3.jpg": {
+    "size": 132073
+  },
+  "loop-poster-4.jpg": {
+    "size": 119855
+  },
+  "loop-poster.jpg": {
+    "size": 124401
+  },
+  "loop.gif": {
+    "size": 662303
+  },
+  "loop.mp4": {
+    "size": 1380202
+  },
+  "loop.webm": {
+    "size": 600978
+  },
+  "manifest.json": {
+    "size": 2089
+  },
+  "sheet-page.png": {
+    "size": 37144
+  },
+  "sheet.pdf": {
+    "size": 34032
+  },
+  "source.docx": {
+    "size": 37460
+  },
+  "source.pptx": {
+    "size": 31533
+  },
+  "source.xlsx": {
+    "size": 5329
+  },
+  "still-b-small.jpg": {
+    "size": 127290
+  },
+  "still-b.jpg": {
+    "size": 985161
+  },
+  "still-b.png": {
+    "size": 5380452
+  },
+  "still-b.webp": {
+    "size": 869120
+  },
+  "still-c.jpg": {
+    "size": 897334
+  },
+  "still-c.png": {
+    "size": 4370100
+  },
+  "still-c.webp": {
+    "size": 879348
+  },
+  "still-d.jpg": {
+    "size": 902108
+  },
+  "still-d.png": {
+    "size": 3523717
+  },
+  "still-d.webp": {
+    "size": 842302
+  },
+  "still-e-small.jpg": {
+    "size": 117311
+  },
+  "still-e.jpg": {
+    "size": 895786
+  },
+  "still-e.png": {
+    "size": 5430423
+  },
+  "still-e.webp": {
+    "size": 830784
+  },
+  "still-small.jpg": {
+    "size": 101717
+  },
+  "still.jpg": {
+    "size": 998876
+  },
+  "still.png": {
+    "size": 4551294
+  },
+  "still.webp": {
+    "size": 1026996
+  },
+  "tone-b.flac": {
+    "size": 165994
+  },
+  "tone-b.mp3": {
+    "size": 242459
+  },
+  "tone-b.wav": {
+    "size": 1058444
+  },
+  "tone.flac": {
+    "size": 186904
+  },
+  "tone.mp3": {
+    "size": 242459
+  },
+  "tone.wav": {
+    "size": 1058444
+  },
+  "wave-b.png": {
+    "size": 3186
+  },
+  "wave.png": {
+    "size": 3202
+  }
+}
