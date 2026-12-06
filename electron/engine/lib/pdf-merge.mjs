@@ -76,3 +76,28 @@ export async function mergePdf(items, opts = {}) {
   const bytes = await out.save();
   return { bytes: Buffer.from(bytes), pages };
 }
+
+/** Split a PDF into one single-page PDF per page. */
+export async function splitPdfPages(buffer) {
+  let source;
+  try {
+    source = await PDFDocument.load(toBytes(buffer), { updateMetadata: false });
+  } catch (error) {
+    const message = String(error?.message || error);
+    if (/encrypt/i.test(message)) throw new Error('PDF 已加密，暂不支持拆分');
+    throw new Error('PDF 无法解析，可能已损坏');
+  }
+  if (source.isEncrypted) throw new Error('PDF 已加密，暂不支持拆分');
+
+  const pages = [];
+  const total = source.getPageCount();
+  for (let index = 0; index < total; index += 1) {
+    const single = await PDFDocument.create();
+    const [page] = await single.copyPages(source, [index]);
+    single.addPage(page);
+    single.setTitle(`第 ${index + 1} 页`);
+    pages.push(Buffer.from(await single.save()));
+  }
+  if (!pages.length) throw new Error('这份 PDF 没有页面');
+  return pages;
+}

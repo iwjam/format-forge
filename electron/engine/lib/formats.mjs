@@ -38,6 +38,7 @@ export const VIDEO_TARGETS = [
   { id: 'webm', label: 'WebM', desc: 'VP9 · 网页', group: 'video', kind: 'video', ext: 'webm', mime: 'video/webm' },
   { id: 'avi', label: 'AVI', desc: '老设备', group: 'video', kind: 'video', ext: 'avi', mime: 'video/x-msvideo' },
   { id: 'gif', label: 'GIF', desc: '无声动图', group: 'video', kind: 'video', ext: 'gif', mime: 'image/gif' },
+  { id: 'frame', label: '首帧图片', desc: '取第一帧 · PNG', group: 'image', kind: 'image', ext: 'png', mime: 'image/png' },
 ];
 
 export const IMAGE_TARGETS = [
@@ -94,6 +95,24 @@ export const DOCUMENT_TARGETS = {
     kind: 'document',
     ext: 'xlsx',
     mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  },
+  csv: {
+    id: 'csv',
+    label: 'CSV',
+    desc: '纯数据表格',
+    group: 'document',
+    kind: 'document',
+    ext: 'csv',
+    mime: 'text/csv; charset=utf-8',
+  },
+  split: {
+    id: 'split',
+    label: '拆分 PDF',
+    desc: '每页一个 PDF · ZIP',
+    group: 'document',
+    kind: 'document',
+    ext: 'zip',
+    mime: 'application/zip',
   },
 };
 
@@ -254,7 +273,7 @@ export function targetsFor(kind, ext) {
   }
   if (kind === 'image') return IMAGE_TARGETS.map((t) => ({ ...t }));
   if (kind === 'document') {
-    if (ext === 'pdf') return [DOCUMENT_TARGETS.pptx, DOCUMENT_TARGETS.pngzip];
+    if (ext === 'pdf') return [DOCUMENT_TARGETS.split, DOCUMENT_TARGETS.pptx, DOCUMENT_TARGETS.pngzip];
     if (['doc', 'docx', 'odt'].includes(ext)) {
       return [
         DOCUMENT_TARGETS.pdf,
@@ -265,7 +284,11 @@ export function targetsFor(kind, ext) {
     if (ext === 'csv') return [DOCUMENT_TARGETS.pdf, { ...TEXT_TARGETS.json }];
     if (['txt', 'log'].includes(ext)) return [DOCUMENT_TARGETS.pdf, { ...TEXT_TARGETS.fix }];
     if (['xls', 'xlsx', 'ods'].includes(ext)) {
-      return [DOCUMENT_TARGETS.pdf, ...(ext !== 'xlsx' ? [DOCUMENT_TARGETS.xlsx] : [])];
+      return [
+        DOCUMENT_TARGETS.pdf,
+        ...(ext === 'xlsx' ? [DOCUMENT_TARGETS.csv] : []),
+        ...(ext !== 'xlsx' ? [DOCUMENT_TARGETS.xlsx] : []),
+      ];
     }
     if (['ppt', 'pptx', 'odp'].includes(ext)) return [DOCUMENT_TARGETS.pdf];
     return [DOCUMENT_TARGETS.pdf];
@@ -280,7 +303,7 @@ export function defaultTarget(kind, ext) {
   if (kind === 'audio') return ext === 'mp3' ? 'm4a' : 'mp3';
   if (kind === 'video') return 'mp4';
   if (kind === 'image') return ext === 'png' ? 'jpg' : 'png';
-  if (kind === 'document') return ext === 'pdf' ? 'pptx' : 'pdf';
+  if (kind === 'document') return ext === 'pdf' ? 'split' : 'pdf';
   return null;
 }
 

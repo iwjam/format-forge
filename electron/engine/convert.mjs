@@ -6,10 +6,12 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { convertWithFfmpeg } from './lib/ffmpeg.mjs';
+import { convertWithFfmpeg, probeFile } from './lib/ffmpeg.mjs';
 import { officeConvert, renderPages } from './lib/office.mjs';
 import { buildPptxFromImages } from './lib/pptx.mjs';
 import { createZip } from './lib/zip.mjs';
+import { docxToText, xlsxToCsv } from './lib/office-text.mjs';
+import { splitPdfPages } from './lib/pdf-merge.mjs';
 import { isNcm, parseNcm } from './lib/ncm.mjs';
 import {
   decodeText,
@@ -139,6 +141,12 @@ async function convertText({ file, target, tempOut, report }) {
 
 async function convertMedia({ file, target, tempOut, workDir, tools, quality, signal, report }) {
   if (!tools?.ffmpeg) throw new Error('未找到 FFmpeg，无法转换');
+  if (target.kind === 'audio' && file.kind === 'video') {
+    const probe = await probeFile(tools.ffprobe, file.path, { tmpDir: workDir });
+    if (!probe.streams?.some((stream) => stream.codec_type === 'audio')) {
+      throw new Error('这个视频没有音轨，无法提取音频');
+    }
+  }
   report(0.04, '开始转码…');
   await convertWithFfmpeg({
     ffmpeg: tools.ffmpeg,
@@ -156,6 +164,32 @@ async function convertMedia({ file, target, tempOut, workDir, tools, quality, si
 }
 
 async function convertDocument({ file, target, tempOut, workDir, tools, signal, report }) {
+  if (file.ext === 'pdf' && target.id === 'split') {
+    report(0.2, '拆分页面…');
+    const pages = await splitPdfPages(await fsp.readFile(file.path));
+    const entries = pages.map((data, index) => ({
+      name: `${String(index + 1).padStart(3, '0')}.pdf`,
+      data,
+    }));
+    await fsp.writeFile(tempOut, createZip(entries));
+    report(0.95, `已拆成 ${pages.length} 页`);
+    return;
+  }
+
+  if (file.ext === 'docx' && target.id === 'txt') {
+    report(0.3, '读取 Word 文本…');
+    await fsp.writeFile(tempOut, docxToText(await fsp.readFile(file.path)), 'utf8');
+    report(0.95, '完成');
+    return;
+  }
+
+  if (file.ext === 'xlsx' && target.id === 'csv') {
+    report(0.3, '读取工作表…');
+    await fsp.writeFile(tempOut, xlsxToCsv(await fsp.readFile(file.path)), 'utf8');
+    report(0.95, '完成');
+    return;
+  }
+
   if (!tools?.office) throw new Error('未检测到 LibreOffice，无法转换 Office 文档');
 
   const canRender = tools.office.kind === 'harness';

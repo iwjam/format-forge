@@ -20,8 +20,8 @@
 
 | 系统 | 文件 | 说明 |
 |---|---|---|
-| Windows 10/11 x64 | `FormatForge-2.2.1-win-x64.zip` | 解压到任意文件夹，双击运行 |
-| macOS Apple Silicon | `FormatForge-2.2.1-mac-arm64.zip` | 首次打开需右键 →「打开」 |
+| Windows 10/11 x64 | `FormatForge-2.3.0-win-x64.zip` | 解压到任意文件夹，双击运行 |
+| macOS Apple Silicon | `FormatForge-2.3.0-mac-arm64.zip` | 首次打开需右键 →「打开」 |
 
 > 应用没有代码签名证书，Windows 首次运行会提示「Windows 已保护你的电脑」。点「更多信息 → 仍要运行」即可。所有免费开源软件都是这个待遇。
 
@@ -69,11 +69,13 @@ MP3、FLAC、WAV、M4A、AAC、OGG、Opus、WMA、AIFF 任意方向互转；从�
 
 ### 视频
 
-MP4、MKV、MOV、WebM、AVI、GIF 互转；MP4 → GIF 带调色板优化；视频压缩到 720p；视频 → MP3。
+MP4、MKV、MOV、WebM、AVI、GIF 互转；MP4 → GIF 带调色板优化；视频压缩到 720p；视频 → MP3 / 任意音频格式（没有音轨时会直接说明，不甩 FFmpeg 报错）；视频 → 首帧 PNG。
 
 ### 文档
 
-Word / Excel / PPT / ODT / RTF → PDF；PDF 合并、PPT 合并；多张图片合成一份 PDF；一份 Markdown 大纲直接排成 PPTX（内置四套配色，生成后还能继续编辑）。
+Word / Excel / PPT / ODT / RTF → PDF；Word → TXT、Excel → CSV 直接在进程里读 OOXML，不需要 LibreOffice；PDF 拆成单页 PDF（ZIP，矢量不栅格化）；PDF 合并、PPT 合并；多张图片合成一份 PDF；一份 Markdown 大纲直接排成 PPTX（内置四套配色，生成后还能继续编辑）。
+
+> PDF 逐页渲染成 PNG / PPT 需要完整版（DSH）引擎，公开版不提供这两个目标，避免点了才失败。
 
 > 文档类需要本机安装 [LibreOffice](https://www.libreoffice.org/)（免费）。没装时界面会直接标出来，并把文档模板置灰，不会让你转到一半才失败。
 
@@ -91,7 +93,7 @@ Markdown → HTML / 纯文本；JSON ⇄ CSV（嵌套字段用点号拍平）；
 2. 每个文件右侧点「→ 格式」，挑一个目标格式；也可以在右侧面板统一改质量档位和输出位置。
 3. 点「开始转换」。完成后会提示实际保存路径，点「在文件夹中显示」就能拿到文件。
 
-快捷键：`Ctrl+O` 添加文件 · `Ctrl+1..4` 切换页面 · `Ctrl+K` 搜索模板 · `Esc` 关闭详情。
+快捷键：`Ctrl+O` 添加文件 · `Ctrl+1..5` 切换页面 · `Ctrl+K` 搜索模板 · `Esc` 关闭详情。
 
 ---
 
@@ -99,8 +101,9 @@ Markdown → HTML / 纯文本；JSON ⇄ CSV（嵌套字段用点号拍平）；
 
 | 功能 | 需要什么 | 没有时 |
 |---|---|---|
-| 图片、音频、视频、GIF | FFmpeg | 相关模板标灰，设置页给出下载入口 |
+| 图片、音频、视频、GIF、首帧图 | FFmpeg | 相关模板标灰，设置页给出下载入口 |
 | Word / Excel / PPT ⇄ PDF | LibreOffice | 文档模板标灰，其余功能照常 |
+| Word → TXT、Excel → CSV、PDF 拆分 | 无 | 一直可用 |
 | 文本、PDF 合并、大纲成稿、NCM | 无 | 一直可用 |
 
 应用启动时自动在 `PATH`、常见安装目录和程序自带目录里找引擎；也可以在设置页点「重新检测引擎」。检测结果会出现在左下角和设置页里。
@@ -164,8 +167,8 @@ tests/                Vitest
 推一个标签即可，GitHub Actions 会在 Windows 与 macOS 上构建便携版并挂到 Release：
 
 ```bash
-git tag v2.2.1
-git push origin v2.2.1
+git tag v2.3.0
+git push origin v2.3.0
 ```
 
 ---

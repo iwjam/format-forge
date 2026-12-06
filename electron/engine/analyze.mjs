@@ -16,6 +16,15 @@ const NCM_TARGETS = [
   { id: 'wav', label: 'WAV', desc: '未压缩 PCM', group: 'audio', kind: 'audio', ext: 'wav', mime: 'audio/wav' },
 ];
 
+/** PDF page rendering needs the Harness office kit; don't offer dead targets. */
+function availableTargets(kind, ext, tools) {
+  const list = targetsFor(kind, ext);
+  if (kind === 'document' && ext === 'pdf' && tools?.office?.kind !== 'harness') {
+    return list.filter((target) => target.id !== 'pptx' && target.id !== 'pngzip');
+  }
+  return list;
+}
+
 export function humanSize(bytes) {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
   const units = ['B', 'KB', 'MB', 'GB'];
@@ -85,7 +94,7 @@ export async function analyzeFile(filePath, tools) {
     ...base,
     kind,
     summary: ext.toUpperCase(),
-    targets: targetsFor(kind, ext),
+    targets: availableTargets(kind, ext, tools),
     defaultTarget: defaultTarget(kind, ext),
   };
 
@@ -120,7 +129,7 @@ export async function analyzeFile(filePath, tools) {
     record.height = probe.height;
     if (probe.hasVideo && kind !== 'image') record.kind = 'video';
     else if (probe.hasAudio && kind !== 'image') record.kind = 'audio';
-    record.targets = targetsFor(record.kind, ext);
+    record.targets = availableTargets(record.kind, ext, tools);
     record.defaultTarget = defaultTarget(record.kind, ext);
 
     const bits = [];
