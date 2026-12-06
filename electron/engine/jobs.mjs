@@ -9,7 +9,6 @@ import { EventEmitter } from 'node:events';
 import { convertOne } from './convert.mjs';
 import { mergeFiles, outlineToDeck } from './merge.mjs';
 import { buildDeckFromStyle } from './deck-style.mjs';
-import { exportScanPdf } from './scan.mjs';
 import { loadSettings } from './settings.mjs';
 
 const MAX_CONCURRENT = 2;
@@ -147,27 +146,6 @@ export class JobQueue extends EventEmitter {
     return this.snapshot(job);
   }
 
-  addScan({ pages, name }) {
-    const job = {
-      id: crypto.randomUUID(),
-      type: 'scan-pdf',
-      pages,
-      name,
-      input: { name: name || `扫描件 · ${pages.length} 页`, path: '', ext: 'pdf', kind: 'scan', size: 0 },
-      status: 'queued',
-      progress: 0,
-      message: '排队中',
-      output: null,
-      error: '',
-      controller: new AbortController(),
-    };
-    this.jobs.set(job.id, job);
-    this.waiting.push(job);
-    this.emitJob(job, true);
-    this.pump();
-    return this.snapshot(job);
-  }
-
   cancel(id) {
     const job = this.jobs.get(id);
     if (!job) return false;
@@ -265,16 +243,6 @@ export class JobQueue extends EventEmitter {
           workDir,
           tools: await this.getTools(),
           signal: job.controller.signal,
-          onProgress,
-        });
-      } else if (job.type === 'scan-pdf') {
-        record = await exportScanPdf({
-          app: this.app,
-          pages: job.pages,
-          name: job.name,
-          outputDir: settings.outputDir,
-          workDir,
-          tools: await this.getTools(),
           onProgress,
         });
       } else if (job.type === 'deck-style') {

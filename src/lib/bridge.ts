@@ -22,11 +22,6 @@ export interface ForgeApi {
     agenda?: boolean;
     closing?: boolean;
   }): Promise<Job>;
-
-  detectDocument(filePath: string): Promise<{ corners: number[][]; width: number; height: number }>;
-  scanPhoto(filePath: string): Promise<string>;
-  scanPreview(request: { filePath: string; corners: number[][]; filter: string }): Promise<string>;
-  addScan(request: { pages: { path: string; corners: number[][]; filter: string }[]; name?: string }): Promise<Job>;
   cancel(id: string): Promise<boolean>;
   cancelAll(): Promise<number>;
   listJobs(): Promise<Job[]>;
@@ -211,19 +206,6 @@ function mockBridge(): ForgeApi {
       fonts: { heading: 'Microsoft YaHei', body: 'Microsoft YaHei' },
     }),
     addDeckStyle: async () => jobs[0],
-    detectDocument: async () => ({
-      corners: [
-        [0.08, 0.06],
-        [0.92, 0.06],
-        [0.92, 0.94],
-        [0.08, 0.94],
-      ],
-      width: 1200,
-      height: 1600,
-    }),
-    scanPhoto: async () => new URL('covers/i-photo.jpg', document.baseURI).href,
-    scanPreview: async () => new URL('covers/i-photo.jpg', document.baseURI).href,
-    addScan: async () => jobs[0],
     cancel: async () => true,
     cancelAll: async () => 0,
     listJobs: async () => jobs,

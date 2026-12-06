@@ -15,7 +15,6 @@ const TYPE_LABEL: Record<Job['type'], string> = {
   'merge-pptx': '合并 PPT',
   deck: '大纲成稿',
   'deck-style': '封面成稿',
-  'scan-pdf': '扫描 PDF',
 };
 
 const STATUS_LABEL: Record<Job['status'], string> = {

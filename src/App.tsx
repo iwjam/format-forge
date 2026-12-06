@@ -8,13 +8,11 @@ import { Toasts } from './components/Toasts';
 import { Converter } from './pages/Converter';
 import { Library } from './pages/Library';
 import { PptStudio } from './pages/PptStudio';
-import { ScanStudio } from './pages/ScanStudio';
 import { QueuePage } from './pages/QueuePage';
 import { SettingsPage } from './pages/SettingsPage';
 
 const PAGE_LABEL: Record<Page, string> = {
   converter: 'CONVERTER',
-  scan: 'SCAN',
   library: 'TEMPLATES',
   ppt: 'SLIDES',
   queue: 'JOBS',
@@ -23,7 +21,7 @@ const PAGE_LABEL: Record<Page, string> = {
 
 const INITIAL_PAGE: Page = (() => {
   const value = new URLSearchParams(window.location.search).get('page');
-  return value === 'library' || value === 'scan' || value === 'ppt' || value === 'queue' || value === 'settings'
+  return value === 'library' || value === 'ppt' || value === 'queue' || value === 'settings'
     ? value
     : 'converter';
 })();
@@ -344,9 +342,9 @@ export function App() {
         event.preventDefault();
         pickAndAdd();
       }
-      if (mod && ['1', '2', '3', '4', '5', '6'].includes(event.key)) {
+      if (mod && ['1', '2', '3', '4', '5'].includes(event.key)) {
         event.preventDefault();
-        setPage((['converter', 'scan', 'library', 'ppt', 'queue', 'settings'] as Page[])[Number(event.key) - 1]);
+        setPage((['converter', 'library', 'ppt', 'queue', 'settings'] as Page[])[Number(event.key) - 1]);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -434,15 +432,6 @@ export function App() {
             />
           )}
           {page === 'library' && <Library templates={TEMPLATES} onUse={applyTemplate} initialQuery={librarySeed} />}
-          {page === 'scan' && (
-            <ScanStudio
-              onGenerated={(job) => {
-                setJobs((prev) => [job, ...prev.filter((entry) => entry.id !== job.id)]);
-                setPage('queue');
-              }}
-              onToast={pushToast}
-            />
-          )}
           {page === 'ppt' && (
             <PptStudio
               onGenerated={(job) => {
